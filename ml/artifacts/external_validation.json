@@ -1,0 +1,45 @@
+{
+  "dataset": "data\\external\\zaidpy",
+  "files": 1700,
+  "duplicate_of_training": 698,
+  "duplicate_within_external": 350,
+  "unique_new_images": 652,
+  "rejected_by_gates": {
+    "low_resolution": 132,
+    "blurry": 85
+  },
+  "evaluated": 435,
+  "high_threshold": {
+    "threshold": 0.5,
+    "accuracy": 0.8506,
+    "sensitivity": 0.8475,
+    "specificity": 0.8527,
+    "confusion": [
+      [
+        220,
+        38
+      ],
+      [
+        27,
+        150
+      ]
+    ]
+  },
+  "moderate_or_high": {
+    "threshold": 0.193,
+    "accuracy": 0.823,
+    "sensitivity": 0.9435,
+    "specificity": 0.7403,
+    "confusion": [
+      [
+        191,
+        67
+      ],
+      [
+        10,
+        167
+      ]
+    ]
+  },
+  "roc_auc": 0.9437
+}

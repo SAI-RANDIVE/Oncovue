@@ -1,0 +1,132 @@
+{
+  "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+  "img": 384,
+  "n_train": 1471,
+  "n_val": 313,
+  "n_test": 318,
+  "test_balanced": {
+    "threshold": 0.44236239790916443,
+    "accuracy": 0.9056603773584906,
+    "precision": 0.8,
+    "recall_sensitivity": 0.9292929292929293,
+    "specificity": 0.8949771689497716,
+    "f1": 0.8598130841121495,
+    "confusion_matrix": [
+      [
+        196,
+        23
+      ],
+      [
+        7,
+        92
+      ]
+    ],
+    "roc_auc": 0.9542456528757899
+  },
+  "test_screening": {
+    "threshold": 0.11443707346916199,
+    "accuracy": 0.8176100628930818,
+    "precision": 0.6357615894039735,
+    "recall_sensitivity": 0.9696969696969697,
+    "specificity": 0.7488584474885844,
+    "f1": 0.768,
+    "confusion_matrix": [
+      [
+        164,
+        55
+      ],
+      [
+        3,
+        96
+      ]
+    ],
+    "roc_auc": 0.9542456528757899
+  },
+  "val_balanced": {
+    "threshold": 0.44236239790916443,
+    "accuracy": 0.8722044728434505,
+    "precision": 0.7372881355932204,
+    "recall_sensitivity": 0.90625,
+    "specificity": 0.8571428571428571,
+    "f1": 0.8130841121495327,
+    "confusion_matrix": [
+      [
+        186,
+        31
+      ],
+      [
+        9,
+        87
+      ]
+    ],
+    "roc_auc": 0.9366359447004609
+  },
+  "per_source": {
+    "photomoci": {
+      "n": 100,
+      "accuracy": 0.87
+    },
+    "karnataka": {
+      "n": 49,
+      "accuracy": 0.8571428571428571
+    },
+    "lips_tongue": {
+      "n": 15,
+      "accuracy": 0.9333333333333333
+    },
+    "tongue": {
+      "n": 75,
+      "accuracy": 0.9066666666666666
+    },
+    "zaidpy": {
+      "n": 79,
+      "accuracy": 0.9746835443037974
+    }
+  },
+  "robustness_accuracy": {
+    "clean": {
+      "accuracy": 0.9056603773584906,
+      "auc": 0.9542456528757899
+    },
+    "horizontal_flip": {
+      "accuracy": 0.9056603773584906,
+      "auc": 0.9542456528757899
+    },
+    "rotate_20": {
+      "accuracy": 0.89937106918239,
+      "auc": 0.9524007195240072
+    },
+    "grayscale": {
+      "accuracy": 0.8616352201257862,
+      "auc": 0.9462201927955353
+    },
+    "blur": {
+      "accuracy": 0.9025157232704403,
+      "auc": 0.952723582860569
+    },
+    "motion_blur": {
+      "accuracy": 0.8836477987421384,
+      "auc": 0.946035699460357
+    },
+    "dark": {
+      "accuracy": 0.839622641509434,
+      "auc": 0.9267561459342282
+    },
+    "bright": {
+      "accuracy": 0.8647798742138365,
+      "auc": 0.95212397952124
+    },
+    "jpeg_q30": {
+      "accuracy": 0.8836477987421384,
+      "auc": 0.9560444628937779
+    },
+    "low_res": {
+      "accuracy": 0.8836477987421384,
+      "auc": 0.955721599557216
+    },
+    "noise": {
+      "accuracy": 0.8773584905660378,
+      "auc": 0.9577049029103823
+    }
+  }
+}

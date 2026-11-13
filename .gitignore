@@ -1,0 +1,24 @@
+# data & environments
+data/
+_research/
+ml/.venv/
+ml/clip/
+ml/artifacts/**/best.pt
+ml/artifacts/**/train_embeddings.npy
+ml/*.log
+__pycache__/
+*.pyc
+# secrets
+.env
+.env.local
+api/.env
+# large model binaries are uploaded to the host directly (see docs/DEPLOYMENT.md)
+api/model/*.onnx
+api/model/gate/*.onnx
+api/model/*.npy
+api/model/ensemble/*.onnx
+api/.venv/
+ml/artifacts/**/*.onnx
+ml/artifacts/**/_probs_v2.npy
+# private business documents
+PBINV*.pdf

@@ -1,0 +1,128 @@
+{
+  "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+  "img": 384,
+  "n_train": 1102,
+  "n_val": 234,
+  "n_test": 239,
+  "test_balanced": {
+    "threshold": 0.49991852045059204,
+    "accuracy": 0.8786610878661087,
+    "precision": 0.7375,
+    "recall_sensitivity": 0.8805970149253731,
+    "specificity": 0.877906976744186,
+    "f1": 0.8027210884353742,
+    "confusion_matrix": [
+      [
+        151,
+        21
+      ],
+      [
+        8,
+        59
+      ]
+    ],
+    "roc_auc": 0.94376952447067
+  },
+  "test_screening": {
+    "threshold": 0.08780480921268463,
+    "accuracy": 0.698744769874477,
+    "precision": 0.48148148148148145,
+    "recall_sensitivity": 0.9701492537313433,
+    "specificity": 0.5930232558139535,
+    "f1": 0.6435643564356436,
+    "confusion_matrix": [
+      [
+        102,
+        70
+      ],
+      [
+        2,
+        65
+      ]
+    ],
+    "roc_auc": 0.94376952447067
+  },
+  "val_balanced": {
+    "threshold": 0.49991852045059204,
+    "accuracy": 0.8504273504273504,
+    "precision": 0.6790123456790124,
+    "recall_sensitivity": 0.859375,
+    "specificity": 0.8470588235294118,
+    "f1": 0.7586206896551724,
+    "confusion_matrix": [
+      [
+        144,
+        26
+      ],
+      [
+        9,
+        55
+      ]
+    ],
+    "roc_auc": 0.9167279411764706
+  },
+  "per_source": {
+    "photomoci": {
+      "n": 100,
+      "accuracy": 0.84
+    },
+    "karnataka": {
+      "n": 49,
+      "accuracy": 0.8775510204081632
+    },
+    "lips_tongue": {
+      "n": 15,
+      "accuracy": 0.8666666666666667
+    },
+    "tongue": {
+      "n": 75,
+      "accuracy": 0.9333333333333333
+    }
+  },
+  "robustness_accuracy": {
+    "clean": {
+      "accuracy": 0.8786610878661087,
+      "auc": 0.94376952447067
+    },
+    "horizontal_flip": {
+      "accuracy": 0.8786610878661087,
+      "auc": 0.94376952447067
+    },
+    "rotate_20": {
+      "accuracy": 0.8577405857740585,
+      "auc": 0.9398646303366887
+    },
+    "grayscale": {
+      "accuracy": 0.8410041841004184,
+      "auc": 0.9402117320374869
+    },
+    "blur": {
+      "accuracy": 0.8577405857740585,
+      "auc": 0.9372613675807011
+    },
+    "motion_blur": {
+      "accuracy": 0.8702928870292888,
+      "auc": 0.9351787573759112
+    },
+    "dark": {
+      "accuracy": 0.799163179916318,
+      "auc": 0.9002950364456785
+    },
+    "bright": {
+      "accuracy": 0.8535564853556485,
+      "auc": 0.9440298507462687
+    },
+    "jpeg_q30": {
+      "accuracy": 0.8577405857740585,
+      "auc": 0.9324019437695245
+    },
+    "low_res": {
+      "accuracy": 0.8702928870292888,
+      "auc": 0.9400381811870878
+    },
+    "noise": {
+      "accuracy": 0.8535564853556485,
+      "auc": 0.9445505032974661
+    }
+  }
+}

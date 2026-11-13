@@ -1,0 +1,92 @@
+{
+  "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+  "img_size": 384,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "labels": [
+    "not_suspicious",
+    "suspicious"
+  ],
+  "resize": "longest_side_pad",
+  "threshold_balanced": 0.44236239790916443,
+  "threshold_screening": 0.11443707346916199,
+  "ood_knn_k": 5,
+  "ood_similarity_p01": 0.8871825337409973,
+  "ood_similarity_p05": 0.9099857807159424,
+  "test_metrics": {
+    "threshold": 0.44236239790916443,
+    "accuracy": 0.9056603773584906,
+    "precision": 0.8,
+    "recall_sensitivity": 0.9292929292929293,
+    "specificity": 0.8949771689497716,
+    "f1": 0.8598130841121495,
+    "confusion_matrix": [
+      [
+        196,
+        23
+      ],
+      [
+        7,
+        92
+      ]
+    ],
+    "roc_auc": 0.9542456528757899
+  },
+  "created": "2026-11-07 05:13",
+  "ensemble": {
+    "name": "oncovue-v2-ensemble-384",
+    "members": [
+      "model.onnx",
+      "ensemble/convnext_tiny_s7.onnx",
+      "ensemble/effv2s_s42.onnx"
+    ],
+    "threshold_high": 0.5207,
+    "threshold_some": 0.3507,
+    "test_original_239": {
+      "n": 239,
+      "auc": 0.9358,
+      "acc": 0.9038,
+      "sens": 0.8657,
+      "spec": 0.9186,
+      "sens_some_or_high": 0.8806,
+      "spec_some_or_high": 0.8663,
+      "cm": [
+        [
+          158,
+          14
+        ],
+        [
+          9,
+          58
+        ]
+      ]
+    },
+    "test_all_318": {
+      "n": 318,
+      "auc": 0.9575,
+      "acc": 0.9214,
+      "sens": 0.9091,
+      "spec": 0.9269,
+      "sens_some_or_high": 0.9192,
+      "spec_some_or_high": 0.8858,
+      "cm": [
+        [
+          203,
+          16
+        ],
+        [
+          9,
+          90
+        ]
+      ]
+    }
+  }
+}

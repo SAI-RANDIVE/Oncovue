@@ -1,0 +1,642 @@
+{
+ "v1_deployed": {
+  "threshold_high": 0.2685,
+  "threshold_some": 0.1928,
+  "val": {
+   "n": 313,
+   "auc": 0.9111,
+   "acc": 0.8179,
+   "sens": 0.8958,
+   "spec": 0.7834,
+   "sens_some_or_high": 0.9167,
+   "spec_some_or_high": 0.7419,
+   "cm": [
+    [
+     170,
+     47
+    ],
+    [
+     10,
+     86
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9437,
+   "acc": 0.8243,
+   "sens": 0.9403,
+   "spec": 0.7791,
+   "sens_some_or_high": 0.9403,
+   "spec_some_or_high": 0.7326,
+   "cm": [
+    [
+     134,
+     38
+    ],
+    [
+     4,
+     63
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9727,
+   "acc": 0.8608,
+   "sens": 1.0,
+   "spec": 0.766,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.7234,
+   "cm": [
+    [
+     36,
+     11
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9541,
+   "acc": 0.8333,
+   "sens": 0.9596,
+   "spec": 0.7763,
+   "sens_some_or_high": 0.9596,
+   "spec_some_or_high": 0.7306,
+   "cm": [
+    [
+     170,
+     49
+    ],
+    [
+     4,
+     95
+    ]
+   ]
+  }
+ },
+ "cnx_s42": {
+  "threshold_high": 0.4424,
+  "threshold_some": 0.4424,
+  "val": {
+   "n": 313,
+   "auc": 0.9369,
+   "acc": 0.8722,
+   "sens": 0.9062,
+   "spec": 0.8571,
+   "sens_some_or_high": 0.9062,
+   "spec_some_or_high": 0.8571,
+   "cm": [
+    [
+     186,
+     31
+    ],
+    [
+     9,
+     87
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.933,
+   "acc": 0.8828,
+   "sens": 0.8955,
+   "spec": 0.8779,
+   "sens_some_or_high": 0.8955,
+   "spec_some_or_high": 0.8779,
+   "cm": [
+    [
+     151,
+     21
+    ],
+    [
+     7,
+     60
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.994,
+   "acc": 0.9747,
+   "sens": 1.0,
+   "spec": 0.9574,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9574,
+   "cm": [
+    [
+     45,
+     2
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9547,
+   "acc": 0.9057,
+   "sens": 0.9293,
+   "spec": 0.895,
+   "sens_some_or_high": 0.9293,
+   "spec_some_or_high": 0.895,
+   "cm": [
+    [
+     196,
+     23
+    ],
+    [
+     7,
+     92
+    ]
+   ]
+  }
+ },
+ "cnx_s7": {
+  "threshold_high": 0.4238,
+  "threshold_some": 0.1139,
+  "val": {
+   "n": 313,
+   "auc": 0.9385,
+   "acc": 0.901,
+   "sens": 0.8542,
+   "spec": 0.9217,
+   "sens_some_or_high": 0.9167,
+   "spec_some_or_high": 0.7972,
+   "cm": [
+    [
+     200,
+     17
+    ],
+    [
+     14,
+     82
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9179,
+   "acc": 0.8661,
+   "sens": 0.8209,
+   "spec": 0.8837,
+   "sens_some_or_high": 0.9254,
+   "spec_some_or_high": 0.7674,
+   "cm": [
+    [
+     152,
+     20
+    ],
+    [
+     12,
+     55
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9967,
+   "acc": 0.9873,
+   "sens": 1.0,
+   "spec": 0.9787,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9362,
+   "cm": [
+    [
+     46,
+     1
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9471,
+   "acc": 0.8962,
+   "sens": 0.8788,
+   "spec": 0.9041,
+   "sens_some_or_high": 0.9495,
+   "spec_some_or_high": 0.8037,
+   "cm": [
+    [
+     198,
+     21
+    ],
+    [
+     12,
+     87
+    ]
+   ]
+  }
+ },
+ "effv2s": {
+  "threshold_high": 0.1811,
+  "threshold_some": 0.1811,
+  "val": {
+   "n": 313,
+   "auc": 0.9405,
+   "acc": 0.8594,
+   "sens": 0.9479,
+   "spec": 0.8203,
+   "sens_some_or_high": 0.9479,
+   "spec_some_or_high": 0.8203,
+   "cm": [
+    [
+     178,
+     39
+    ],
+    [
+     5,
+     91
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9383,
+   "acc": 0.841,
+   "sens": 0.9552,
+   "spec": 0.7965,
+   "sens_some_or_high": 0.9552,
+   "spec_some_or_high": 0.7965,
+   "cm": [
+    [
+     137,
+     35
+    ],
+    [
+     3,
+     64
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9987,
+   "acc": 0.9494,
+   "sens": 1.0,
+   "spec": 0.9149,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9149,
+   "cm": [
+    [
+     43,
+     4
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9578,
+   "acc": 0.8679,
+   "sens": 0.9697,
+   "spec": 0.8219,
+   "sens_some_or_high": 0.9697,
+   "spec_some_or_high": 0.8219,
+   "cm": [
+    [
+     180,
+     39
+    ],
+    [
+     3,
+     96
+    ]
+   ]
+  }
+ },
+ "cnx_s42+cnx_s7": {
+  "threshold_high": 0.5444,
+  "threshold_some": 0.2781,
+  "val": {
+   "n": 313,
+   "auc": 0.9449,
+   "acc": 0.8978,
+   "sens": 0.8542,
+   "spec": 0.9171,
+   "sens_some_or_high": 0.9167,
+   "spec_some_or_high": 0.8525,
+   "cm": [
+    [
+     199,
+     18
+    ],
+    [
+     14,
+     82
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9288,
+   "acc": 0.8912,
+   "sens": 0.8358,
+   "spec": 0.9128,
+   "sens_some_or_high": 0.8955,
+   "spec_some_or_high": 0.8256,
+   "cm": [
+    [
+     157,
+     15
+    ],
+    [
+     11,
+     56
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9947,
+   "acc": 0.9747,
+   "sens": 0.9688,
+   "spec": 0.9787,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9574,
+   "cm": [
+    [
+     46,
+     1
+    ],
+    [
+     1,
+     31
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9536,
+   "acc": 0.9119,
+   "sens": 0.8788,
+   "spec": 0.9269,
+   "sens_some_or_high": 0.9293,
+   "spec_some_or_high": 0.8539,
+   "cm": [
+    [
+     203,
+     16
+    ],
+    [
+     12,
+     87
+    ]
+   ]
+  }
+ },
+ "cnx_s42+effv2s": {
+  "threshold_high": 0.3821,
+  "threshold_some": 0.3821,
+  "val": {
+   "n": 313,
+   "auc": 0.9491,
+   "acc": 0.8946,
+   "sens": 0.9375,
+   "spec": 0.8756,
+   "sens_some_or_high": 0.9375,
+   "spec_some_or_high": 0.8756,
+   "cm": [
+    [
+     190,
+     27
+    ],
+    [
+     6,
+     90
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9393,
+   "acc": 0.8703,
+   "sens": 0.8955,
+   "spec": 0.8605,
+   "sens_some_or_high": 0.8955,
+   "spec_some_or_high": 0.8605,
+   "cm": [
+    [
+     148,
+     24
+    ],
+    [
+     7,
+     60
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9967,
+   "acc": 0.9747,
+   "sens": 1.0,
+   "spec": 0.9574,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9574,
+   "cm": [
+    [
+     45,
+     2
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9594,
+   "acc": 0.8962,
+   "sens": 0.9293,
+   "spec": 0.8813,
+   "sens_some_or_high": 0.9293,
+   "spec_some_or_high": 0.8813,
+   "cm": [
+    [
+     193,
+     26
+    ],
+    [
+     7,
+     92
+    ]
+   ]
+  }
+ },
+ "cnx_s7+effv2s": {
+  "threshold_high": 0.3048,
+  "threshold_some": 0.3048,
+  "val": {
+   "n": 313,
+   "auc": 0.9531,
+   "acc": 0.9042,
+   "sens": 0.9271,
+   "spec": 0.894,
+   "sens_some_or_high": 0.9271,
+   "spec_some_or_high": 0.894,
+   "cm": [
+    [
+     194,
+     23
+    ],
+    [
+     7,
+     89
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9342,
+   "acc": 0.8619,
+   "sens": 0.8955,
+   "spec": 0.8488,
+   "sens_some_or_high": 0.8955,
+   "spec_some_or_high": 0.8488,
+   "cm": [
+    [
+     146,
+     26
+    ],
+    [
+     7,
+     60
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.9973,
+   "acc": 0.9747,
+   "sens": 1.0,
+   "spec": 0.9574,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9574,
+   "cm": [
+    [
+     45,
+     2
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9563,
+   "acc": 0.8899,
+   "sens": 0.9293,
+   "spec": 0.8721,
+   "sens_some_or_high": 0.9293,
+   "spec_some_or_high": 0.8721,
+   "cm": [
+    [
+     191,
+     28
+    ],
+    [
+     7,
+     92
+    ]
+   ]
+  }
+ },
+ "cnx_s42+cnx_s7+effv2s": {
+  "threshold_high": 0.5207,
+  "threshold_some": 0.3507,
+  "val": {
+   "n": 313,
+   "auc": 0.951,
+   "acc": 0.9105,
+   "sens": 0.8646,
+   "spec": 0.9309,
+   "sens_some_or_high": 0.9062,
+   "spec_some_or_high": 0.871,
+   "cm": [
+    [
+     202,
+     15
+    ],
+    [
+     13,
+     83
+    ]
+   ]
+  },
+  "test_v1": {
+   "n": 239,
+   "auc": 0.9358,
+   "acc": 0.9038,
+   "sens": 0.8657,
+   "spec": 0.9186,
+   "sens_some_or_high": 0.8806,
+   "spec_some_or_high": 0.8663,
+   "cm": [
+    [
+     158,
+     14
+    ],
+    [
+     9,
+     58
+    ]
+   ]
+  },
+  "test_zaidpy": {
+   "n": 79,
+   "auc": 0.996,
+   "acc": 0.9747,
+   "sens": 1.0,
+   "spec": 0.9574,
+   "sens_some_or_high": 1.0,
+   "spec_some_or_high": 0.9574,
+   "cm": [
+    [
+     45,
+     2
+    ],
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "test_all": {
+   "n": 318,
+   "auc": 0.9575,
+   "acc": 0.9214,
+   "sens": 0.9091,
+   "spec": 0.9269,
+   "sens_some_or_high": 0.9192,
+   "spec_some_or_high": 0.8858,
+   "cm": [
+    [
+     203,
+     16
+    ],
+    [
+     9,
+     90
+    ]
+   ]
+  }
+ }
+}

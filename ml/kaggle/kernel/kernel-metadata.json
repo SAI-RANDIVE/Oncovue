@@ -1,0 +1,15 @@
+{
+  "id": "sairanadive/oncoscope-train",
+  "title": "oncoscope-train",
+  "code_file": "oncoscope_train.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "sairanadive/oncoscope-oral-processed-v2"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

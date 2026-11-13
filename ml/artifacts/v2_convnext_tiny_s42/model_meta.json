@@ -1,0 +1,44 @@
+{
+  "backbone": "convnext_tiny.fb_in22k_ft_in1k",
+  "img_size": 384,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "labels": [
+    "not_suspicious",
+    "suspicious"
+  ],
+  "resize": "longest_side_pad",
+  "threshold_balanced": 0.44236239790916443,
+  "threshold_screening": 0.11443707346916199,
+  "ood_knn_k": 5,
+  "ood_similarity_p01": 0.8871825337409973,
+  "ood_similarity_p05": 0.9099857807159424,
+  "test_metrics": {
+    "threshold": 0.44236239790916443,
+    "accuracy": 0.9056603773584906,
+    "precision": 0.8,
+    "recall_sensitivity": 0.9292929292929293,
+    "specificity": 0.8949771689497716,
+    "f1": 0.8598130841121495,
+    "confusion_matrix": [
+      [
+        196,
+        23
+      ],
+      [
+        7,
+        92
+      ]
+    ],
+    "roc_auc": 0.9542456528757899
+  },
+  "created": "2026-11-07 05:13"
+}
