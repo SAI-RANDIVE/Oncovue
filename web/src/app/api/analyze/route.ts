@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   mlForm.append("image", new Blob([bytes], { type: file.type || "application/octet-stream" }), "upload");
   let ml: MlResponse;
   try {
-    const res = await fetch(`${process.env.ML_API_URL}/analyze`, {
+    const res = await fetch(new URL("analyze", (process.env.ML_API_URL ?? "").replace(/\/?$/, "/")), { // works with or without a trailing slash / path prefix
       method: "POST",
       headers: { "X-API-Key": process.env.ML_API_KEY ?? "" },
       body: mlForm,

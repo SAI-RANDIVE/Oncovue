@@ -13,7 +13,7 @@ and a chatbot, in English and Hindi. Sign in with email or Google.
 ## Architecture
 
 ```
-Browser (Next.js 16, Vercel) ──► /api/analyze (Next route, checks login) ──► Model API (FastAPI + ONNX 3-model ensemble, HF Spaces)
+Browser (Next.js 16, Vercel) ──► /api/analyze (Next route, checks login) ──► Model API (FastAPI + ONNX 3-model ensemble, private Vercel service)
         │                                   │                                   1. safety gate: NSFW ViT + CLIP "is this a mouth?"
         │                                   │                                   2. quality: resolution, darkness, blur
         │                                   │                                   3. ConvNeXt-Tiny ×2 + EfficientNetV2-S, flip TTA + heatmap
@@ -61,7 +61,7 @@ npm run dev                                                  # http://localhost:
 
 ## 4. Deploy
 
-Vercel (website) + Hugging Face Spaces (model API) + Supabase, all on free tiers. Step-by-step, including
+Vercel (website + private model service, one project) + Supabase, all on free tiers with no card. Step-by-step, including
 GitHub, Google sign-in, SMTP and a Railway / Render / Cloud Run comparison: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ## 5. Re-training the model

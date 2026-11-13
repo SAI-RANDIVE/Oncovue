@@ -1,0 +1,6 @@
+# Upload the model files too (they are not in git); skip local-only things.
+.venv/
+__pycache__/
+*.pyc
+.env
+.gcloudignore

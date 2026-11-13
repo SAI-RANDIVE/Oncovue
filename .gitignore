@@ -1,3 +1,4 @@
+# NOTE: api/model/** (8-bit models, ~313 MB, each file < 100 MB) IS committed so Vercel can build the model service.
 # data & environments
 data/
 _research/
@@ -12,11 +13,6 @@ __pycache__/
 .env
 .env.local
 api/.env
-# large model binaries are uploaded to the host directly (see docs/DEPLOYMENT.md)
-api/model/*.onnx
-api/model/gate/*.onnx
-api/model/*.npy
-api/model/ensemble/*.onnx
 api/.venv/
 ml/artifacts/**/*.onnx
 ml/artifacts/**/_probs_v2.npy

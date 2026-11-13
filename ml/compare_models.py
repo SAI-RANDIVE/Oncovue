@@ -94,7 +94,7 @@ def main():
         hi, mod = thresholds(y[val], p[val])
         res[k] = dict(threshold_high=round(hi, 4), threshold_some=round(mod, 4),
                       val=report(y[val], p[val], hi, mod), **{s: report(y[msk.to_numpy()], p[msk.to_numpy()], hi, mod) for s, msk in sets.items()})
-    (ROOT / "ml" / "artifacts" / "compare_v2.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "ml" / "artifacts" / os.environ.get("OUT", "compare_v2.json")).write_text(json.dumps(res, indent=1))
     print(f"{'model':42s} {'thrH':>6s} | {'v1 acc':>6s} {'auc':>6s} {'sens':>6s} {'spec':>6s} | {'zaid acc':>8s} {'auc':>6s} | {'all acc':>7s} {'auc':>6s} {'sens*':>6s}")
     for k, r in sorted(res.items(), key=lambda kv: -kv[1]["test_all"]["auc"]):
         a, z, t = r["test_v1"], r["test_zaidpy"], r["test_all"]

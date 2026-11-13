@@ -1,25 +1,34 @@
 # Oncovue — Deployment & handover guide
 
-Three parts are hosted separately:
+Everything runs on free tiers, with no credit card needed:
 
-| Part | What it is | Recommended host | Cost |
-|---|---|---|---|
-| `web/` | Next.js website + server routes (login, scans, chatbot, articles, email) | **Vercel** | Free (Hobby) |
-| `api/` | Python model service (3-model ensemble + safety gate, ~1.2 GB RAM) | **Hugging Face Spaces** (Docker) | Free (2 vCPU, 16 GB) |
-| Database / login / photo storage | Supabase project `scocsoukquxratrayklv` (already set up) | **Supabase** | Free |
+| Part | What it is | Host |
+|---|---|---|
+| `web/` | Next.js website + server routes (login, scans, chatbot, articles, email) | **Vercel**, public service `web` |
+| `api/` | Python model service (3-model ensemble, 8-bit, + safety gate; ~313 MB of models) | **Vercel**, private service `api` in the **same project** |
+| Database / login / photo storage | Supabase project `scocsoukquxratrayklv` (already set up) | **Supabase** |
 
-### Why these hosts (Railway / Render / Vercel compared)
+The root `vercel.json` defines the two Vercel **Services**. Only `web` is public. `api` has no public URL; Vercel injects its
+private address into the website as `ML_API_URL` (a "binding"), so nobody else can call the model.
 
-| Host | Website (Next.js) | Model API (needs ~1.2 GB RAM) | Notes |
-|---|---|---|---|
-| **Vercel** | ✅ Best: made by the Next.js team, free, auto-deploys from GitHub | ❌ Can't run a 300 MB Python model | Hobby plan is for non-commercial use; client business use → Pro ($20/mo) |
-| **Hugging Face Spaces** | — | ✅ Free 16 GB CPU container | Sleeps after ~48 h idle; first scan after sleep takes ~1 min |
-| **Railway** | ✅ Works | ✅ Works (Dockerfile) | No free tier: Hobby $5/mo + usage; the API alone is roughly $10–20/mo. Never sleeps |
-| **Render** | ✅ Free static/web service | ❌ Free tier is 512 MB RAM (too small); needs Standard 2 GB ≈ $25/mo | Free services sleep after 15 min |
-| **Google Cloud Run** | ✅ Works | ✅ Works with 2 GiB memory; free tier covers light traffic | Needs a billing account (card) even within the free tier; cold start ~20 s |
+The models were compressed to 8-bit (`ml/quantize_models.py`) so they fit Vercel's free function size limit and GitHub's
+100 MB file limit. On all 318 test photos the scores are unchanged: 92.1 % accuracy, AUC 0.958, the same as the full-size models
+(`ml/artifacts/compare_v2_int8.json`).
 
-**Recommendation:** Vercel (website) + Hugging Face Spaces (model API) + Supabase. Total ₹0/month.
-If the client wants no sleep or cold starts, move only the API to Railway (~$10–20/month).
+**Trade-off:** the model service sleeps when idle. The first scan after a quiet period takes ~10–20 s (cold start), later
+scans ~3–6 s. The website waits up to 90 s, so the user just sees "Analysing…".
+
+### Other hosts compared (if the client later wants no cold starts)
+
+| Host | Model API (~1.2 GB RAM) | Cost |
+|---|---|---|
+| Vercel Services (current) | ✅ 2 GB / 1 vCPU functions | Free (Hobby, non-commercial). Pro $20/mo for business use |
+| Railway | ✅ always on | ~$10–20/mo |
+| Google Cloud Run | ✅ 2 GiB | Free tier, but needs a billing card |
+| Render | ❌ free 512 MB too small; Standard 2 GB ≈ $25/mo | — |
+| Hugging Face Spaces | Docker Spaces are no longer free | — |
+
+`api/Dockerfile` still works for Railway / Cloud Run / any Docker host.
 
 ---
 
@@ -34,8 +43,8 @@ If the client wants no sleep or cold starts, move only the API to Railway (~$10�
    git remote add origin https://github.com/<your-username>/oncovue.git
    git push -u origin main
    ```
-   `.gitignore` already keeps out every secret (`.env`, `.env.local`, `api/.env`), datasets, virtual environments and the
-   large model files (`*.onnx`). The model files are uploaded straight to Hugging Face in step 3.
+   `.gitignore` keeps out every secret (`.env`, `.env.local`, `api/.env`), datasets and virtual environments.
+   The 8-bit model files in `api/model/` are committed on purpose (Vercel builds from the repo), so keep the repo **private**.
 3. To hand over to the client: repo **Settings → Collaborators → Add people** (their GitHub username), or
    **Settings → Transfer ownership** to move the repo into their account.
 
@@ -68,36 +77,24 @@ Dashboard: https://supabase.com/dashboard/project/scocsoukquxratrayklv
 **Supabase** → **Authentication → Sign In / Providers → Google** → enable it → paste the **Client ID** and **Client Secret** → Save.
 The "Continue with Google" button on `/auth` then works. The user's Google name and photo fill their profile automatically.
 
-## 4. Model API → Hugging Face Spaces (free)
+## 4. Deploy both services on Vercel (free)
 
-1. https://huggingface.co → **New Space** → name `oncovue-api`, SDK **Docker**, hardware **CPU basic (free)**, visibility **Private**.
-2. Upload the `api/` folder contents, including the large model files:
-   ```bash
-   pip install -U huggingface_hub
-   huggingface-cli login                                   # paste a "write" token from hf.co/settings/tokens
-   huggingface-cli upload <hf-username>/oncovue-api ./api . --repo-type=space --exclude ".venv/*" ".env" "__pycache__/*"
-   ```
-   This must include `model/model.onnx`, `model/ensemble/*.onnx`, `model/train_embeddings.npy`, `model/model_meta.json` and `model/gate/*`.
-3. Space **Settings → Variables and secrets**:
-   - Secret `ML_API_KEY` = a long random string, the same value as in Vercel
-   - Variable `CORS_ORIGINS` = `https://oncovue.vercel.app`
-4. Wait for the build (about 5 min), then open `https://<hf-username>-oncovue-api.hf.space/health`. It should return
-   `{"ok":true,"model":"oncovue-v2-ensemble-384"}`.
+1. https://vercel.com → **Continue with GitHub** (account that owns the repo) → **Add New → Project** → import `Oncovue`.
+2. Keep **Root Directory = `./`**. Vercel reads `vercel.json` and shows two services: `web` (Next.js, public) and `api` (FastAPI, internal).
+3. **Environment Variables** → *Paste .env* → paste `web/.env.local`, then:
+   - **remove** `ML_API_URL` (Vercel sets it automatically through the binding)
+   - keep `ML_API_KEY` (both services use it: the website sends it, the model service checks it)
+   - set `NEXT_PUBLIC_SITE_URL` to the project URL, e.g. `https://oncovue.vercel.app`
+   - `GUEST_MODE=0`, `NEXT_PUBLIC_GUEST_MODE=0`
+4. **Deploy** (~3–5 min). Open the URL, log in, run a scan. The first scan wakes the model service (~15 s).
+5. Then put the URL into Supabase (step 2.1) and Google (step 3.1).
 
-*Railway alternative:* New Project → Deploy from GitHub repo → root directory `api` (it uses the Dockerfile) → set the same
-two variables → upload the model files via a Railway volume, or commit them with Git LFS on a separate deploy branch.
+Every `git push` to `main` redeploys both services.
 
-## 5. Website → Vercel (free)
+## 5. Updating the model later
 
-1. https://vercel.com → **Add New → Project** → import the GitHub repo → **Root Directory: `web`** → Framework: Next.js.
-2. **Environment Variables**: copy every line from `web/.env.local`, with these changes:
-   - `ML_API_URL` = `https://<hf-username>-oncovue-api.hf.space`
-   - `NEXT_PUBLIC_SITE_URL` = `https://oncovue.vercel.app` (your real domain)
-   - `GUEST_MODE=0` and `NEXT_PUBLIC_GUEST_MODE=0`
-3. Deploy. Then put the final URL in Supabase (step 2.1), Google (step 3.1) and Hugging Face `CORS_ORIGINS` (step 4.3).
-4. Optional custom domain: Vercel → Project → **Settings → Domains**.
-
-Every `git push` to `main` redeploys the website automatically.
+Retrain → `python ml/compare_models.py ...` → quantize with
+`python ml/quantize_models.py <in.onnx> <out.onnx>` → check accuracy again → copy into `api/model/` → commit → push.
 
 ## 6. Environment variables (reference)
 
@@ -105,11 +102,12 @@ Every `git push` to `main` redeploys the website automatically.
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web | Supabase project (publishable key is safe in the browser; data is protected by RLS) |
 | `NEXT_PUBLIC_SITE_URL` | web | Link used in report emails |
-| `ML_API_URL`, `ML_API_KEY` | web + api | Model service address and shared secret |
+| `ML_API_URL` | web | Model service address. Set automatically on Vercel (binding); `http://127.0.0.1:8000` locally |
+| `ML_API_KEY` | web + api | Shared secret between website and model service |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_FAST` | web | Chatbot (fast model), Articles and photo explanation (smart model) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | web | Emailing PDF reports (Gmail App Password) |
 | `GUEST_MODE`, `NEXT_PUBLIC_GUEST_MODE` | web | `1` only for demos without login. Keep `0` in production |
-| `CORS_ORIGINS` | api | Website URL allowed to call the API |
+| `CORS_ORIGINS` | api | Only needed if a browser calls the API directly (not the case on Vercel) |
 
 ## 7. Free extras from Google Cloud Console (same project as the OAuth client)
 
@@ -126,8 +124,8 @@ Every `git push` to `main` redeploys the website automatically.
 
 - [ ] **Rotate every secret that was shared in chat or screenshots**: Gemini API key, Gmail App Password,
       Google OAuth client secret, Supabase database password, Kaggle token. Put the new values only in `.env.local`,
-      Vercel, Hugging Face and the Supabase dashboard.
-- [ ] Generate a fresh `ML_API_KEY` (`python -c "import secrets;print(secrets.token_urlsafe(32))"`) and set it in both Vercel and Hugging Face.
+      Vercel and the Supabase dashboard.
+- [ ] Generate a fresh `ML_API_KEY` (`python -c "import secrets;print(secrets.token_urlsafe(32))"`) and set it in Vercel.
 - [ ] `GUEST_MODE=0` in production.
 - [ ] Delete the demo account (`shauryaveerdaryani7+demo@gmail.com`) from Supabase → Authentication → Users if not needed.
 - [ ] Supabase free projects pause after 7 days without activity. Open the dashboard or the site weekly, or upgrade.
