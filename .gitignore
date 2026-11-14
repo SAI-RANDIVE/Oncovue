@@ -18,3 +18,6 @@ ml/artifacts/**/*.onnx
 ml/artifacts/**/_probs_v2.npy
 # private business documents
 PBINV*.pdf
+
+# confidential handover sheet (passwords & keys) — never commit
+handover/

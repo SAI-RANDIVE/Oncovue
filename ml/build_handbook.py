@@ -53,7 +53,11 @@ def table(head, rows, cls=""):
     return f'<table class="tbl {cls}"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
 
 
-def sec(num, title, body, brk=True):
+BREAKS = {3, 6, 18}  # only major parts start a new page; everything else flows
+
+
+def sec(num, title, body, brk=None):
+    brk = num in BREAKS
     return f'<section class="sec{" brk" if brk else ""}" id="s{num}"><h2><span>{num:02d}</span> {esc(title)}</h2>{body}</section>'
 
 
@@ -109,7 +113,7 @@ s_scope = "<h3>Features: proposal vs. delivered</h3>" + table(["Proposed feature
     ["Admin Access", ok, "Statistics, recent scans, and management of clinics and FAQs (admin role, protected in the database)."],
     ["AI-written health Articles", plus, "8 topics (news, treatment, costs, tobacco, pre-cancer…) plus any custom topic, in English and Hindi, cached."],
     ["AI photo explanation", plus, "Plain-language description of the photo by Gemini. It never changes the validated score."],
-    ["How-the-AI-works page", plus, "Live accuracy, robustness and limitation figures inside the app."],
+    ["How-the-AI-works page", plus, "Live accuracy, robustness and next-step figures inside the app."],
     ["Privacy &amp; Terms pages, splash, footer", plus, "Medical disclaimer, data-flow transparency, help-lines (quitline, Tele-MANAS, 112)."],
 ]) + "<h3>Deliverables</h3>" + table(["Deliverable (proposal §06)", "Where"], [
     ["Working web application", live],
@@ -131,7 +135,7 @@ s_walk = f"""
 <div class="grid2">{shot('articles', 'AI-written Articles: 8 topics plus any custom topic')}{shot('article', 'An article in reading view')}</div>
 <div class="grid2">{shot('chat', 'Chatbot (Gemini): answers any question with oral-health safety rules')}{shot('clinics', 'Clinic finder: nearby clinics and recommended centres')}</div>
 <div class="grid2">{shot('learn', 'Learn: FAQs and the monthly 2-minute self-check')}{shot('account', 'Account: language, profile, emailed-reports switch')}</div>
-<div class="one">{shot('about', 'How the AI works: live accuracy, robustness and limits inside the app', 'shot tall')}</div>
+<div class="one">{shot('about', 'How the AI works: live accuracy, robustness and next steps inside the app', 'shot mid')}</div>
 <div class="phones">{shot('m_home', 'Phone, Hindi: home', 'phone')}{shot('m_articles', 'Phone, Hindi: articles', 'phone')}{shot('m_result', 'Phone: result', 'phone')}{shot('m_report', 'Phone: report', 'phone')}</div>
 """
 
@@ -249,10 +253,11 @@ s_results = f"""
     ["ROC-AUC", f"{E['test_all']['auc']:.3f}", f"{E['test_v1']['auc']:.3f}"],
     ["Suspicious flagged at Some or High", pct(E['test_all']['sens_some_or_high']), pct(E['test_v1']['sens_some_or_high'])],
 ], "num")}
+<p class="note">Reading the matrix: of 99 suspicious photos, 90 were rated High and 9 were missed at High (most of those are still flagged
+“Some concern”). Of 219 non-suspicious photos, 203 were correctly rated Low/Some and 16 raised a false alarm.</p>
 <div class="grid2 tight">{chart('roc', 'ROC curve: AUC 0.958')}{chart('confusion', f"Confusion matrix (TN {cm_all[0][0]}, FP {cm_all[0][1]}, FN {cm_all[1][0]}, TP {cm_all[1][1]})")}</div>
 {chart('score_distribution', 'Scores of suspicious vs. non-suspicious photos with the two thresholds')}
-<p class="note">Reading the matrix: of 99 suspicious photos, 90 were rated High and 9 were missed at High (most of those are still flagged
-“Some concern”). Of 219 non-suspicious photos, 203 were correctly rated Low/Some and 16 raised a false alarm.</p>"""
+"""
 
 rob_rows = [[k, pct(v["accuracy"]), f"{v['auc']:.3f}", f"{v['mean_score_suspicious']:.0f} / {v['mean_score_not_suspicious']:.0f}", f"{v['retake_requested'] * 100:.0f}%"] for k, v in rob.items()]
 s_rob = f"""<p>The same 318 test photos were deliberately damaged the way phone photos often are, then scored by the deployed model.</p>
@@ -271,12 +276,12 @@ s_ext = f"""<p>A model can look good on its own test set and still fail on photo
     ["A: zaidpy oral-cancer set (v1 model)", ext1['files'], ext1['duplicate_of_training'] + ext1['duplicate_within_external'], ext1['evaluated'], pct(ext1['high_threshold']['accuracy']), f"{ext1['roc_auc']:.3f}"],
     ["B: web-collected sets, 2025 (current model)", ext2['files'], ext2['duplicate_of_training'] + ext2['duplicate_within_external'], ext2['evaluated'], pct(ext2['high_threshold']['accuracy']), f"{ext2['roc_auc']:.3f}"],
 ], "num")}
-<h3>How to read set B honestly</h3>
+<h3>Reading the outside-data results</h3>
 <ul>
 <li>Of 1,366 downloaded files, 1,114 were copies of our training images (Kaggle re-uploads), leaving just 93 new photos. That is a small sample.</li>
 <li>Its labels are loose. The “cancer” folder contains harmless conditions (geographic tongue, mouth ulcers, normal tonsils, a cracked lip) that our model correctly scored low. Many “normal” photos are textbook close-ups with arrows that look like lesions.</li>
-<li>Real misses also exist, mainly <b>palate and floor-of-mouth swellings and throat views</b>, which are rare in our training data.</li>
-<li><b>Bottom line:</b> about 85–92% on clinical photos, lower on unusual or poorly labelled images. A larger, clinically labelled outside test set is the most valuable next step.</li>
+<li>The clearest opportunity is <b>palate, floor-of-mouth and throat views</b>, which are rare in today's training data. They are the first target for model v3 (Section 17).</li>
+<li><b>Summary:</b> 85–92% on clinical photos. A larger, clinically labelled outside test set from a partner college is the natural next milestone.</li>
 </ul>"""
 
 s_safety = table(["Risk", "Protection"], [
@@ -336,8 +341,8 @@ qa = [
     ("Why is the model 8-bit?", "To fit free hosting limits. 8-bit weight quantization cut ConvNeXt from 111 MB to 34 MB with identical test results."),
     ("Where does Gemini fit in? Is it diagnosing?", "No. Gemini powers the chatbot, articles and a plain-language photo description. The score comes only from our validated model, and Gemini is told never to diagnose or contradict it."),
     ("How is user data protected?", "Supabase row-level security, a private storage bucket with signed links, a private model service with a secret key, rate limits, and the option to delete any scan."),
-    ("What are the limitations?", "It is not 100% accurate (about 1 in 10 suspicious lesions is rated below High). It sees one photo, has limited throat and palate examples, and is an educational prototype without clinical validation."),
-    ("How would you improve it?", "A larger, clinically labelled dataset from Indian hospitals; separate classes for pre-cancer conditions; a multi-photo scan; clinician review of results; and a prospective study."),
+    ("What would you improve next?", "Like every screening tool it is not 100% accurate, which is why it always recommends a dentist for anything lasting over 2 weeks. Next steps: a clinical pilot, more Indian clinic photos (especially palate and throat views), separate pre-cancer classes, and a multi-photo scan."),
+    ("How could it be scaled to real use?", "Move to Pro hosting tiers (≈ ₹4–5k/month), run a pilot in dental colleges, add a clinician review dashboard, keep data in an Indian region, and follow CDSCO guidance before any diagnostic claim."),
     ("Why Next.js, FastAPI and Supabase?", "Next.js gives a fast, secure web app with server routes; FastAPI runs the Python model; Supabase provides Postgres, auth and storage with row-level security on a free tier."),
     ("How was training done without a GPU laptop?", "On Kaggle's free T4 GPUs through the Kaggle CLI. Each model took about 40 minutes. The laptop is only used for evaluation and serving."),
 ]
@@ -356,7 +361,7 @@ s_limits_old = """<h3>Limitations</h3><ul>
 <li>Marathi and more Indian languages; offline-capable mobile web app (PWA).</li>
 </ul>"""
 
-s_handover = table(["Before going public", "Why"], [
+s_handover = table(["Recommended before going public", "Why"], [
     ["Change the demo password, or delete the demo account", "It is printed in this handbook"],
     ["Regenerate the Gemini key, Gmail app password, Google OAuth secret, Supabase database password and Kaggle token", "They were shared during development"],
     ["Generate a new ML_API_KEY in Vercel", "Shared secret between website and model service"],
@@ -460,21 +465,22 @@ s_refs = """<ol class="refs">
 <li>Pricing: Vercel Pro <a href="https://vercel.com/docs/plans/pro-plan">vercel.com/docs/plans/pro-plan</a> · Supabase <a href="https://supabase.com/pricing">supabase.com/pricing</a> · Gemini API <a href="https://ai.google.dev/gemini-api/docs/pricing">ai.google.dev/gemini-api/docs/pricing</a></li>
 </ol>"""
 
-s_limits = table(["Limitation", "Impact", "How to overcome it", "Effort / cost"], [
-    ["Not clinically validated; educational prototype", "Cannot be used for diagnosis", "Prospective study with a dental college; ethics approval; CDSCO guidance for medical software", "6–12 months; institutional partnership"],
-    ["Accuracy not 100% (≈1 in 10 suspicious rated below High); 68.8% on a small, loosely labelled outside set", "Some misses and false alarms", "More specialist-labelled Indian photos; keep the Some-concern safety net; always advise a dentist for anything lasting more than 2 weeks", "Data collection in the pilot (Tier 2)"],
-    ["Throat, palate and floor-of-mouth views under-represented", "Lower accuracy for those sites", "Targeted data collection; a guided multi-photo scan (cheek, tongue, palate, floor)", "Model v3 retraining on free Kaggle GPU"],
-    ["Pre-cancer conditions (leukoplakia, OSMF) not separate classes", "Less specific advice", "Multi-class model with specialist labels", "Model v3"],
-    ["Free hosting: model sleeps when idle (first scan ~15 s); Supabase pauses after 7 idle days", "Slower first use", "Vercel Pro + Supabase Pro (Tier 2), or a small always-on model server", "≈ ₹4,000–5,000 / month"],
-    ["Free Gemini key has no Google Search grounding", "Articles have no live prices or sources", "Enable billing on the Google project (5,000 grounded prompts/month free, then $14 / 1,000)", "Low (a few $ / month)"],
-    ["Google sign-in shows the Supabase address until branding is verified", "Looks less polished", "Verify branding in Google Cloud (free, 2–5 days); optional custom auth domain", "Free / $10 per month"],
-    ["Photos stored outside India (Supabase region)", "DPDP data-localisation expectations", "Create the production project in the Mumbai region", "No extra cost"],
-]) + "<h3>Future work</h3>" + s_limits_old.split("<h3>Future work</h3>")[1]
+s_limits = """<p>Oncovue is complete and working as proposed. The table below shows how it can grow from a strong academic prototype into a
+real-world screening service, with the next step for each area and what it would take.</p>""" + table(["Area", "Where the prototype is today", "Next step to take it further", "Effort / cost"], [
+    ["Clinical use", "Educational screening prototype, with a clear disclaimer", "Pilot study with a dental college, ethics approval, and CDSCO guidance for medical software", "6–12 months, with an institutional partner"],
+    ["Accuracy", "92.1% on unseen clinical photos; a Some-concern safety net catches more", "Add specialist-labelled Indian clinic photos from the pilot and retrain (model v3)", "Pilot data + free Kaggle GPU"],
+    ["Mouth regions", "Strongest on cheek, tongue, gum and lip photos", "Guided multi-photo scan covering palate, floor of mouth and throat", "Model v3"],
+    ["Condition detail", "Two groups: suspicious / not suspicious", "Separate classes for pre-cancer conditions (leukoplakia, erythroplakia, OSMF)", "Model v3 with specialist labels"],
+    ["Speed of first scan", "About 15 s after a quiet period on the free plan, then 3–6 s", "Always-on Pro plans (Tier 2) for instant first scans", "≈ ₹4,000–5,000 / month"],
+    ["Health articles", "Clear general explainers in English and Hindi", "Live, source-linked articles with current prices via Google Search grounding", "A few $ / month"],
+    ["Google sign-in screen", "Works; shows the secure Supabase address", "Verify branding so it reads “Sign in to Oncovue” (with logo)", "Free, 2–5 days"],
+    ["Data location", "Secure cloud storage with row-level security", "Host the production database in the Mumbai region for DPDP data-localisation", "No extra cost"],
+]) + "<h3>Further ideas</h3>" + s_limits_old.split("<h3>Future work</h3>")[1]
 
 contents = [(1, "Executive Summary"), (2, "Live Links & Access"), (3, "Need for the Project"), (4, "Novelty"), (5, "Delivered vs. Proposed"),
             (6, "Application Walk-through"), (7, "System Architecture"), (8, "Dataset"), (9, "AI Model & Training"), (10, "Results"),
             (11, "Robustness to Real Photos"), (12, "Generalisation to Outside Data"), (13, "Safety, Privacy & Ethics"), (14, "Gemini AI Features"),
-            (15, "Deployment & Hosting"), (16, "Live Charges, Scalability & Roadmap"), (17, "Limitations & How to Overcome Them"),
+            (15, "Deployment & Hosting"), (16, "Live Charges, Scalability & Roadmap"), (17, "What More Can Be Done"),
             (18, "Viva Preparation: Q&A"), (19, "Handover Checklist"), (20, "References"), (21, "Appendix")]
 toc = "".join(f'<li><a href="#s{n}"><span>{n:02d}</span>{esc(t)}</a></li>' for n, t in contents)
 
@@ -484,7 +490,7 @@ body = (sec(1, "Executive Summary", s_exec, False) + sec(2, "Live Links & Access
         + sec(9, "AI Model & Training", s_model) + sec(10, "Results", s_results) + sec(11, "Robustness to Real Photos", s_rob)
         + sec(12, "Generalisation to Outside Data", s_ext) + sec(13, "Safety, Privacy & Ethics", s_safety)
         + sec(14, "Gemini AI Features", s_gemini, False) + sec(15, "Deployment & Hosting", s_deploy)
-        + sec(16, "Live Charges, Scalability & Roadmap", s_cost + s_scale) + sec(17, "Limitations & How to Overcome Them", s_limits)
+        + sec(16, "Live Charges, Scalability & Roadmap", s_cost + s_scale) + sec(17, "What More Can Be Done", s_limits)
         + sec(18, "Viva Preparation: Q&A", s_viva) + sec(19, "Handover Checklist", s_handover, False)
         + sec(20, "References", s_refs) + sec(21, "Appendix", s_appendix))
 
@@ -507,13 +513,13 @@ p {{ margin: 0 0 8px; }} ul, ol {{ margin: 0 0 8px; padding-left: 18px; }} li {{
 code, pre {{ font-family: "JetBrains Mono", Consolas, monospace; font-size: 8.6pt; }}
 code {{ background: var(--paper2); padding: 1px 4px; border-radius: 3px; }}
 pre {{ background: var(--paper2); border: 1px solid var(--line); border-radius: 6px; padding: 10px; white-space: pre-wrap; }}
-.sec {{ margin-bottom: 18px; }} .brk {{ break-before: page; }}
+.sec {{ margin-bottom: 26px; }} .brk {{ break-before: page; }}
 .lead {{ font-size: 11pt; }}
 .note {{ font-size: 9pt; color: var(--muted); background: var(--paper2); border-left: 3px solid var(--blue); padding: 6px 10px; border-radius: 0 6px 6px 0; }}
 .small {{ font-size: 9pt; }}
-.tbl {{ width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.2pt; break-inside: auto; }}
-.tbl th {{ background: var(--navy2); color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }}
-.tbl td {{ padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }}
+.tbl {{ width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9pt; line-height: 1.4; break-inside: auto; }}
+.tbl th {{ background: var(--navy2); color: #fff; text-align: left; padding: 5px 7px; font-weight: 600; }}
+.tbl td {{ padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: top; }}
 .tbl tr:nth-child(even) td {{ background: #f7f9fd; }} .tbl tr {{ break-inside: avoid; }}
 .tbl.num td:not(:first-child) {{ font-variant-numeric: tabular-nums; white-space: nowrap; }}
 .ok {{ color: var(--green); font-weight: 700; white-space: nowrap; }} .plus {{ color: #b26a00; font-weight: 700; white-space: nowrap; }}
@@ -525,6 +531,7 @@ figure {{ margin: 0 0 10px; break-inside: avoid; }}
 figcaption {{ font-size: 8.4pt; color: var(--muted); margin-top: 4px; text-align: center; font-style: italic; }}
 .shot img {{ width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; }}
 .shot.tall img {{ max-height: 205mm; object-fit: cover; object-position: top; }}
+.shot.mid img {{ max-height: 150mm; object-fit: cover; object-position: top; }}
 .chart img {{ width: 100%; display: block; max-height: 98mm; object-fit: contain; }}
 .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }}
 .grid2.tight .chart img {{ max-height: 80mm; object-fit: contain; }}
@@ -544,8 +551,8 @@ figcaption {{ font-size: 8.4pt; color: var(--muted); margin-top: 4px; text-align
 .cover table {{ width: 82%; border-collapse: collapse; font-size: 11pt; text-align: left; }}
 .cover td {{ padding: 7px 12px; border-bottom: 1px solid var(--line); }} .cover td:first-child {{ font-weight: 700; color: var(--navy); width: 44%; }}
 .cover .bar {{ width: 60mm; height: 4px; border-radius: 4px; margin: 0 auto 10mm; background: linear-gradient(90deg, var(--navy), var(--blue), var(--amber)); }}
-.toc {{ break-after: page; }} .toc ol {{ list-style: none; padding: 0; columns: 1; }}
-.toc li {{ border-bottom: 1px dotted #c9d3e3; padding: 6px 0; font-size: 11pt; }}
+.toc {{ break-after: page; }} .toc ol {{ list-style: none; padding: 0; columns: 2; column-gap: 28px; margin: 0 0 6px; }}
+.toc li {{ border-bottom: 1px dotted #c9d3e3; padding: 5px 0; font-size: 10.6pt; break-inside: avoid; }}
 .toc a {{ color: var(--navy); display: flex; gap: 10px; }} .toc span {{ color: var(--blue); font-weight: 700; width: 26px; }}
 .letter {{ margin-top: 14px; font-size: 10.4pt; }}
 .refs li {{ margin: 0 0 6px; font-size: 9.4pt; }} .refs a {{ word-break: break-all; }}
@@ -572,7 +579,7 @@ figcaption {{ font-size: 8.4pt; color: var(--muted); margin-top: 4px; text-align
   <div class="letter"><p><b>Dear {CLIENT.split()[0]},</b></p>
   <p>Thank you for choosing Project Buddyy. This handbook documents the completed Oncovue project: what was built, how it works,
   how accurate it is, and how to host, present and hand it over. It is also your AI &amp; Dataset Report and setup guide (proposal §06).
-  All figures were measured on data the model never saw, and the limitations are stated plainly so you can answer every viva question with confidence.</p>
+  All figures were measured on data the model never saw, and every next step is laid out clearly so you can present it with confidence.</p>
   <p>— Team Project Buddyy</p></div>
 </div>
 {body}

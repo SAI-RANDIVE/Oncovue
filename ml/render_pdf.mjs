@@ -30,7 +30,7 @@ for (let i = 0; i < 60; i++) {
 }
 await sleep(800);
 const head = `<div style="width:100%;font-family:Arial;font-size:7.5pt;color:#0d2347;padding:0 15mm;display:flex;justify-content:space-between;">
-  <b>PROJECT BUDDYY</b><span>Proposal Ref: PBINV2026PRO007 &nbsp;·&nbsp; Oncovue Project Report</span></div>`;
+  <b>PROJECT BUDDYY</b><span>Proposal Ref: PBINV2026PRO007 &nbsp;·&nbsp; ${process.env.PDF_TITLE || "Oncovue Project Report"}</span></div>`;
 const foot = `<div style="width:100%;font-family:Arial;font-size:7.5pt;color:#5b6980;padding:0 15mm;display:flex;justify-content:space-between;">
   <span><span style="color:#0a7cf0;text-decoration:underline">Project Buddyy</span> &nbsp;|&nbsp; Your Project Our Priority</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
 const r = await send("Page.printToPDF", {
