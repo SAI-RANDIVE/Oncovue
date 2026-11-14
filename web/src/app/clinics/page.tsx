@@ -20,69 +20,81 @@ const mapsLink = (p: { name: string; lat?: number | null; lng?: number | null; c
     ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.city ?? ""}`)}`;
 
-async function nearby(lat: number, lng: number): Promise<Place[]> {
-  const q = `[out:json][timeout:20];(nwr["amenity"~"^(dentist|hospital|clinic)$"](around:7000,${lat},${lng});nwr["healthcare"="dentist"](around:7000,${lat},${lng}););out center 80;`;
-  const res = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } });
-  const data = await res.json();
-  const seen = new Set<string>();
-  const out: Place[] = [];
-  for (const e of data.elements ?? []) {
-    const tags = e.tags ?? {};
-    const name = tags.name || tags["name:en"];
-    const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
-    if (!name || la == null || seen.has(name)) continue;
-    seen.add(name);
-    const kind = tags.amenity === "dentist" || tags.healthcare === "dentist" ? "dental" : tags.amenity === "hospital" ? "hospital" : "clinic";
-    const address = [tags["addr:housename"], tags["addr:street"], tags["addr:suburb"] ?? tags["addr:city"]].filter(Boolean).join(", ");
-    out.push({ id: `${e.type}${e.id}`, name, kind, lat: la, lng: lo, address, phone: tags.phone || tags["contact:phone"], dist: km([lat, lng], [la, lo]) });
-  }
-  // dentists first, then by distance
-  return out.sort((a, b) => (a.kind === "dental" ? 0 : 1) - (b.kind === "dental" ? 0 : 1) || a.dist! - b.dist!).slice(0, 40);
-}
-
 export default function ClinicsPage() {
   const { t } = useApp();
   const c = t.clinics;
   const [center, setCenter] = useState<[number, number] | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
   const [curated, setCurated] = useState<Curated[]>([]);
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<{ text: string; kind: "info" | "error" } | null>(null);
+  const [where, setWhere] = useState<{ label: string; approx: boolean; accuracy?: number } | null>(null);
+  const [origin, setOrigin] = useState<[number, number] | null>(null); // for sorting recommended centres
   const [city, setCity] = useState("");
   const [active, setActive] = useState<string>();
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabaseBrowser().from("clinics").select("*").eq("is_active", true).order("name").then(({ data }) => setCurated((data ?? []) as Curated[]));
+    // approximate city from the network (no permission needed) so recommended centres are sorted for this user
+    fetch("/api/places?only=where").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (j?.center) { setOrigin(j.center); setWhere((w) => w ?? { label: j.label, approx: true }); }
+    }).catch(() => {});
   }, []);
 
-  async function searchAt(lat: number, lng: number) {
-    setCenter([lat, lng]); setStatus(c.searching);
+  async function searchAt(lat: number, lng: number, label?: string, accuracy?: number) {
+    setCenter([lat, lng]); setOrigin([lat, lng]); setBusy(true);
+    setStatus({ text: c.searching, kind: "info" });
     try {
-      const p = await nearby(lat, lng);
-      setPlaces(p); setStatus(p.length ? null : c.none);
+      const r = await fetch(`/api/places?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      setPlaces(j.places);
+      setWhere({ label: label || j.label || "", approx: false, accuracy });
+      setStatus(j.places.length ? null : { text: c.none, kind: "info" });
     } catch {
-      setStatus(t.common.error);
+      setPlaces([]);
+      setStatus({ text: c.busy, kind: "error" });
+    } finally {
+      setBusy(false);
     }
   }
 
   function useLocation() {
-    if (!navigator.geolocation) return setStatus(c.denied);
-    setStatus(c.locating);
-    navigator.geolocation.getCurrentPosition((pos) => searchAt(pos.coords.latitude, pos.coords.longitude), () => setStatus(c.denied), { timeout: 15000, maximumAge: 300000 });
+    if (!("geolocation" in navigator)) return setStatus({ text: c.unavailable, kind: "error" });
+    setStatus({ text: c.locating, kind: "info" }); setBusy(true);
+    const ok = (pos: GeolocationPosition) => searchAt(pos.coords.latitude, pos.coords.longitude, undefined, pos.coords.accuracy);
+    const fail = (err: GeolocationPositionError, retried = false) => {
+      // a precise fix can time out indoors: retry once with network-based accuracy
+      if (err.code === err.TIMEOUT && !retried) {
+        navigator.geolocation.getCurrentPosition(ok, (e) => fail(e, true), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+        return;
+      }
+      setBusy(false);
+      setStatus({ text: err.code === err.PERMISSION_DENIED ? c.denied : err.code === err.TIMEOUT ? c.timeout : c.unavailable, kind: "error" });
+    };
+    navigator.geolocation.getCurrentPosition(ok, (e) => fail(e), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
   }
 
   async function searchCity(e: React.FormEvent) {
     e.preventDefault();
     if (!city.trim()) return;
-    setStatus(c.searching);
+    setStatus({ text: c.searching, kind: "info" }); setBusy(true);
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(city)}`);
-      const [hit] = await res.json();
-      if (!hit) return setStatus(c.none);
-      searchAt(parseFloat(hit.lat), parseFloat(hit.lon));
+      const r = await fetch(`/api/geocode?q=${encodeURIComponent(city.trim())}`);
+      const j = await r.json();
+      if (r.status === 404) { setBusy(false); return setStatus({ text: c.none, kind: "info" }); }
+      if (!r.ok) throw new Error(j.error);
+      await searchAt(j.lat, j.lng, j.label);
     } catch {
-      setStatus(t.common.error);
+      setBusy(false);
+      setStatus({ text: c.busy, kind: "error" });
     }
   }
+
+  const sortedCurated = origin
+    ? [...curated].map((p) => ({ ...p, dist: p.lat != null && p.lng != null ? km(origin, [p.lat, p.lng]) : undefined }))
+        .sort((a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9))
+    : curated.map((p) => ({ ...p, dist: undefined as number | undefined }));
 
   const kindLabel = (k: string) => (c.kinds as Record<string, string>)[k] ?? k;
 
@@ -91,17 +103,22 @@ export default function ClinicsPage() {
       <h1 className="display h2" style={{ fontSize: "2.4rem" }}>{c.title}</h1>
       <p className="lead" style={{ margin: "8px 0 24px" }}>{c.lead}</p>
       <div className="row" style={{ marginBottom: 20 }}>
-        <button className="btn btn-primary" onClick={useLocation}>
+        <button className="btn btn-primary" onClick={useLocation} disabled={busy}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="3" fill="currentColor" /><path d="M8 0v3M8 13v3M0 8h3M13 8h3" stroke="currentColor" strokeWidth="1.5" /></svg>
           {c.useLocation}
         </button>
         <span className="muted small">{t.common.or}</span>
         <form onSubmit={searchCity} className="row" style={{ flex: 1, minWidth: 260, flexWrap: "nowrap" }}>
           <input className="input" value={city} onChange={(e) => setCity(e.target.value)} placeholder={c.cityPlaceholder} aria-label={c.cityPlaceholder} />
-          <button className="btn btn-ghost">{c.search}</button>
+          <button className="btn btn-ghost" disabled={busy}>{c.search}</button>
         </form>
       </div>
-      {status && <div className="alert alert-warn" role="status" style={{ marginBottom: 16 }}>{status}</div>}
+      {status && <div className={`alert ${status.kind === "error" ? "alert-error" : "alert-warn"}`} role="status" style={{ marginBottom: 16 }}>{busy && <span className="spin" style={{ width: 14, height: 14, marginRight: 8, verticalAlign: -2 }} />}{status.text}</div>}
+      {where?.label && !status && (
+        <p className="small muted" style={{ margin: "0 0 14px" }}>
+          {where.approx ? c.approx : <>{c.near} <strong style={{ color: "var(--heading)" }}>{where.label}</strong>{where.accuracy ? ` · ${c.accuracy} ±${Math.round(where.accuracy)} m` : ""}</>}
+        </p>
+      )}
 
       {center && (
         <div className="clinic-grid">
@@ -124,17 +141,20 @@ export default function ClinicsPage() {
         </div>
       )}
 
-      {curated.length > 0 && (
+      {sortedCurated.length > 0 && (
         <section style={{ marginTop: 40 }}>
-          <h2 className="h2" style={{ marginBottom: 16 }}>{c.curated}</h2>
+          <h2 className="h2" style={{ marginBottom: 16 }}>{origin ? c.curatedNear : c.curated}</h2>
           <div className="curated">
-            {curated.map((p) => (
+            {sortedCurated.slice(0, origin ? 8 : 12).map((p) => (
               <div key={p.id} className="card pad" style={{ padding: 18 }}>
-                <span className="eyebrow">{kindLabel(p.kind)}</span>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span className="eyebrow">{kindLabel(p.kind)}</span>
+                  {p.dist != null && <span className="small muted">{p.dist < 10 ? p.dist.toFixed(1) : Math.round(p.dist)} km</span>}
+                </div>
                 <h3 className="h3" style={{ margin: "6px 0" }}>{p.name}</h3>
                 <p className="small muted" style={{ margin: 0 }}>{[p.address, p.city].filter(Boolean).join(", ")}</p>
                 <div className="row" style={{ marginTop: 12, gap: 8 }}>
-                  <a className="btn btn-ghost btn-sm" href={mapsLink(p)} target="_blank" rel="noreferrer">{c.directions}</a>
+                  <a className="btn btn-ghost btn-sm" href={mapsLink({ name: `${p.name} ${p.address ?? ""}`, city: p.city })} target="_blank" rel="noreferrer">{c.directions}</a>
                   {p.phone && <a className="btn btn-ghost btn-sm" href={`tel:${p.phone}`}>{c.call}</a>}
                 </div>
               </div>
