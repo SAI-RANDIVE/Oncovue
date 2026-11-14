@@ -81,7 +81,7 @@ The "Continue with Google" button on `/auth` then works. The user's Google name 
 
 1. https://vercel.com → **Continue with GitHub** (account that owns the repo) → **Add New → Project** → import `Oncovue`.
 2. Keep **Root Directory = `./`**. Vercel reads `vercel.json` and shows two services: `web` (Next.js, public) and `api` (FastAPI, internal).
-3. **Environment Variables** → *Paste .env* → paste `web/.env.local`, then:
+3. **Environment Variables** → add `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` (the model service bundle is ≈ 600 MB; Vercel's large-function support lifts the 500 MB limit) → *Paste .env* → paste `web/.env.local`, then:
    - **remove** `ML_API_URL` (Vercel sets it automatically through the binding)
    - keep `ML_API_KEY` (both services use it: the website sends it, the model service checks it)
    - set `NEXT_PUBLIC_SITE_URL` to the project URL, e.g. `https://oncovue.vercel.app`

@@ -57,7 +57,7 @@ def sec(num, title, body, brk=True):
     return f'<section class="sec{" brk" if brk else ""}" id="s{num}"><h2><span>{num:02d}</span> {esc(title)}</h2>{body}</section>'
 
 
-live = f'<a href="{SITE}">{SITE}</a>' if SITE else "<em>Added at deployment (Vercel). See Section 13.</em>"
+live = f'<a href="{SITE}">{SITE}</a>' if SITE else "<em>Added at deployment (Vercel). See Section 15.</em>"
 
 # ------------------------------------------------------------------ sections
 s_exec = f"""
@@ -73,7 +73,7 @@ a chatbot and health articles. It was built for <strong>{CLIENT}</strong> as an 
   <div><b>{E['test_all']['auc']:.3f}</b><span>ROC-AUC</span></div>
 </div>
 <p class="note">Measured on {E['test_all']['n']} test photos that the model never saw during training or threshold selection. Accuracy stays
-88–92% when photos are blurred, darkened, mirrored, compressed or turned black &amp; white (Section 09).</p>
+88–92% when photos are blurred, darkened, mirrored, compressed or turned black &amp; white (Section 11).</p>
 <h3>Highlights</h3>
 <ul class="ticks">
 <li>AI trained on <b>2,102 unique clinical photos</b> from 5 public datasets, including biopsy-confirmed PhotoMOCI images. 6,900+ duplicate copies were removed so test scores are honest.</li>
@@ -92,7 +92,7 @@ s_links = table(["Item", "Link / detail"], [
     ["Demo account", "<code>shauryaveerdaryani7+demo@gmail.com</code> / <code>OncovueDemo#2026</code>"],
     ["Model files in the repo", "<code>api/model/</code> (ensemble + safety models, 313 MB, 8-bit)"],
     ["Technical reports in the repo", "<code>docs/MODEL_REPORT.md</code>, <code>docs/DEPLOYMENT.md</code>, <code>README.md</code>"],
-]) + '<p class="note">Change the demo password and every API key before public use. See the checklist in Section 16.</p>'
+]) + '<p class="note">Change the demo password and every API key before public use. See the checklist in Section 19.</p>'
 
 ok = '<span class="ok">✔ Delivered</span>'
 plus = '<span class="plus">＋ Extra</span>'
@@ -114,10 +114,10 @@ s_scope = "<h3>Features: proposal vs. delivered</h3>" + table(["Proposed feature
 ]) + "<h3>Deliverables</h3>" + table(["Deliverable (proposal §06)", "Where"], [
     ["Working web application", live],
     ["Full source code", "GitHub repository: <code>web/</code> (Next.js), <code>api/</code> (FastAPI), <code>ml/</code> (training), <code>supabase/</code> (database)"],
-    ["AI &amp; Dataset report", "Sections 06–10 of this handbook + <code>docs/MODEL_REPORT.md</code>"],
+    ["AI &amp; Dataset report", "Sections 08–12 of this handbook + <code>docs/MODEL_REPORT.md</code>"],
     ["Setup documentation", "Appendix B + <code>README.md</code>"],
-    ["Deployment details", "Section 13 + <code>docs/DEPLOYMENT.md</code>"],
-    ["Final demonstration", "Section 04 walk-through + Section 14 viva preparation"],
+    ["Deployment details", "Section 15 + <code>docs/DEPLOYMENT.md</code>"],
+    ["Final demonstration", "Section 06 walk-through + Section 18 viva preparation"],
 ])
 
 s_walk = f"""
@@ -219,7 +219,7 @@ s_data = f"""<p>The model learns to separate <b>suspicious</b> (biopsy-confirmed
 <div class="grid2 tight">{chart('splits', 'Train / validation / test split')}<div><h3>Augmentation (real phone conditions)</h3>
 <p class="small">Random crop &amp; zoom, flips, rotation ±30°, perspective, brightness/contrast/gamma/CLAHE, colour casts, <b>grayscale</b>,
 <b>Gaussian / motion / defocus blur</b>, sensor noise, <b>downscaling</b>, <b>JPEG 30–95 (WhatsApp)</b>, shadows, cut-out, and lesion-centred crops
-using PhotoMOCI bounding boxes. This is why the model stays accurate on imperfect photos (Section 09).</p></div></div>"""
+using PhotoMOCI bounding boxes. This is why the model stays accurate on imperfect photos (Section 11).</p></div></div>"""
 
 s_model = f"""
 {table(["Item", "Detail"], [
@@ -299,11 +299,12 @@ s_gemini = table(["Feature", "Model", "Guardrails"], [
 prices. Enabling billing on the Google project unlocks live, sourced articles with no code change.</p>"""
 
 s_deploy = f"""
+<p class="note"><b>Status:</b> deployed and tested end-to-end on {live}: login, scan through the private model service, emailed PDF, AI explanation and articles.</p>
 <h3>A. Deploy (about 10 minutes, free, no card)</h3>
 <ol>
 <li>Sign in at <b>vercel.com</b> with the GitHub account that owns the repository.</li>
 <li><b>Add New → Project</b> → import <code>SAI-RANDIVE/Oncovue</code>. Keep <b>Root Directory = ./</b>. Vercel reads <code>vercel.json</code> and shows two services: <b>web</b> (Next.js, public) and <b>api</b> (FastAPI, private).</li>
-<li><b>Environment Variables</b>: paste the prepared file (Supabase URL &amp; key, ML_API_KEY, Gemini key, SMTP settings, site URL, GUEST_MODE=0). Do <b>not</b> add ML_API_URL; Vercel injects it.</li>
+<li><b>Environment Variables</b>: add <code>VERCEL_SUPPORT_LARGE_FUNCTIONS=1</code> (the model service bundle is ≈ 600 MB, which needs Vercel's large-function support), then paste the prepared file (Supabase URL &amp; key, ML_API_KEY, Gemini key, SMTP settings, site URL, GUEST_MODE=0). Do <b>not</b> add ML_API_URL; Vercel injects it.</li>
 <li>Click <b>Deploy</b> (3–5 min). Open the link and run one scan. The first scan wakes the model service (~15 s).</li>
 </ol>
 <h3>B. Connect login to the live link</h3>
@@ -313,7 +314,7 @@ s_deploy = f"""
 <li><b>Google Cloud → Clients</b>: add the live link as a JavaScript origin and <code>https://scocsoukquxratrayklv.supabase.co/auth/v1/callback</code> as the redirect URI. Then <b>Audience → Publish app</b>.</li>
 <li><b>Supabase → Authentication → Emails → SMTP</b>: use the same Gmail app password, so sign-up emails are not limited to ~2 per hour.</li>
 </ol>
-<h3>C. Running cost</h3>
+<h3>C. Running cost (current free setup; see Section 16 for upgrade tiers)</h3>
 {table(["Service", "Plan", "Cost"], [
     ["Vercel (website + model)", "Hobby", "Free (non-commercial). Pro $20/mo if used commercially"],
     ["Supabase (database, login, storage)", "Free", "Free. Pauses after 7 days of no activity: open the dashboard to resume"],
@@ -330,7 +331,7 @@ qa = [
     ("What is AUC and why report it?", "Area under the ROC curve: the probability that a random suspicious photo scores higher than a random normal one. 0.958 means the scores separate the groups very well, independent of the chosen threshold."),
     ("Why sensitivity and specificity, not only accuracy?", "In screening, missing a cancer (false negative) is worse than a false alarm. Sensitivity shows how many suspicious lesions are caught (90.9%); specificity shows how many healthy photos are correctly reassured (92.7%)."),
     ("What if someone uploads a random or explicit photo?", "A CLIP-based safety gate and an NSFW classifier reject it before anything is stored. Blurry or dark photos get a retake request."),
-    ("Does it work on blurred, black & white or mirrored photos?", "Yes: accuracy stays 88–92% under 13 damage types (Section 09). Very blurry, dark or low-resolution photos are usually sent back for a retake."),
+    ("Does it work on blurred, black & white or mirrored photos?", "Yes: accuracy stays 88–92% under 13 damage types (Section 11). Very blurry, dark or low-resolution photos are usually sent back for a retake."),
     ("How does the heatmap work?", "A class-activation map: the classifier weights are multiplied with the last feature map inside the model, showing which region drove the score."),
     ("Why is the model 8-bit?", "To fit free hosting limits. 8-bit weight quantization cut ConvNeXt from 111 MB to 34 MB with identical test results."),
     ("Where does Gemini fit in? Is it diagnosing?", "No. Gemini powers the chatbot, articles and a plain-language photo description. The score comes only from our validated model, and Gemini is told never to diagnose or contradict it."),
@@ -342,7 +343,7 @@ qa = [
 ]
 s_viva = "<p>Likely evaluator questions with short, accurate answers.</p>" + "".join(f'<div class="qa"><b>Q{i}. {esc(q)}</b><p>{esc(a)}</p></div>' for i, (q, a) in enumerate(qa, 1))
 
-s_limits = """<h3>Limitations</h3><ul>
+s_limits_old = """<h3>Limitations</h3><ul>
 <li>Educational prototype: not clinically validated, not a medical device, not approved for diagnosis.</li>
 <li>Accuracy is not 100%: about 1 in 10 suspicious lesions is rated below High, and some normal photos raise false alarms.</li>
 <li>Single photo only; throat, palate and floor-of-mouth views are under-represented.</li>
@@ -392,18 +393,100 @@ cd web &amp;&amp; npm install &amp;&amp; npm run dev      →  http://localhost:
     ["Row-level security", "Database rule that limits every query to the user's own rows"],
 ])
 
-contents = [(1, "Executive Summary"), (2, "Live Links & Access"), (3, "Delivered vs. Proposed"), (4, "Application Walk-through"),
-            (5, "System Architecture"), (6, "Dataset"), (7, "AI Model & Training"), (8, "Results"), (9, "Robustness to Real Photos"),
-            (10, "Generalisation to Outside Data"), (11, "Safety, Privacy & Ethics"), (12, "Gemini AI Features"), (13, "Deployment & Hosting Guide"),
-            (14, "Viva Preparation: Q&A"), (15, "Limitations & Future Work"), (16, "Handover Checklist"), (17, "Appendix")]
+s_need = """
+<h3>The problem</h3>
+<ul>
+<li><b>India carries one of the world's largest oral-cancer burdens:</b> about <b>143,759 new lip &amp; oral-cavity cancer cases</b> and <b>79,979 deaths</b> in 2022 (GLOBOCAN 2022). That is roughly 10% of all cancers in India, and 3 in 4 cases are in men [1, 2].</li>
+<li>Most cases are linked to <b>smokeless tobacco (gutka, kharra, mawa), areca nut, smoking and alcohol</b>, so large groups of people are at known, identifiable risk [3].</li>
+<li>The mouth can be seen with the naked eye, yet many patients reach a specialist only at an <b>advanced stage</b>, when treatment is harder, costlier and less successful [3, 4].</li>
+<li>India's national NCD programme already promotes <b>oral visual examination</b> at primary-care level. Screening capacity and specialist availability, however, are uneven, especially outside cities [5].</li>
+</ul>
+<h3>Why this project is needed</h3>
+<ul>
+<li>A smartphone is available to almost everyone. A free web tool can prompt a high-risk person to <b>get checked earlier</b>, in their own language.</li>
+<li>Oncovue does not replace the dentist. It <b>lowers the barrier to the first visit</b>: an understandable result, a report to show the doctor, and the nearest clinic.</li>
+<li>Health workers and dental students can use it as a <b>teaching and triage aid</b> during screening camps.</li>
+</ul>"""
+
+s_novelty = table(["What is new", "Why it matters"], [
+    ["Explains, not just scores: heatmap + plain-language AI description + personalised suggestions", "Users understand what the model saw and what to do next"],
+    ["Combines the photo score with a <b>risk-factor questionnaire</b> (tobacco, duration, red-flag symptoms) without letting it silently change the score", "Matches how dentists reason, and keeps the AI score honest"],
+    ["<b>Safety gate</b> (explicit / non-mouth / poor-quality photos rejected before storage)", "Most student and demo apps score any image, including selfies or nude photos"],
+    ["<b>Leak-free evaluation</b>: 6,925 duplicates removed, thresholds tuned on validation only, external tests reported even when weaker", "Many published Kaggle results are inflated by duplicate images across splits"],
+    ["<b>Robustness proven</b> on 13 phone-photo damage types; 8-bit model with identical accuracy", "Real phone photos are blurry, dark, compressed. It still works, or asks for a retake"],
+    ["Bilingual (English + हिन्दी) across the app, PDF reports, chatbot and articles", "Reaches users who are not comfortable in English"],
+    ["Runs entirely on <b>free cloud tiers</b> with a private model service and row-level security", "Affordable for NGOs, colleges and pilots"],
+])
+
+s_cost = """
+<p>Prices are in USD as published by the providers; INR shown at about ₹85 / $1. Usage-based items depend on traffic. The figures are planning estimates [11].</p>
+""" + table(["Component", "Tier 1: Demo / viva (now)", "Tier 2: College or NGO pilot", "Tier 3: Production (thousands of users)"], [
+    ["Website + model service (Vercel)", "Hobby: free", "Pro: $20/mo (≈ ₹1,700) incl. $20 usage credit", "Pro + usage, or a dedicated model server (Cloud Run / Railway / AWS) ≈ $30–100/mo"],
+    ["Database, login, storage (Supabase)", "Free (500 MB DB, 1 GB files)", "Pro: $25/mo (≈ ₹2,100), 8 GB DB, no pausing, daily backups", "Pro/Team + compute add-ons ≈ $50–150/mo"],
+    ["Gemini (chatbot, articles, explanation)", "Free tier", "Pay-as-you-go: a few dollars per month at pilot volume", "Budget ≈ $10–50/mo; Search grounding: 5,000 prompts/mo free, then $14 per 1,000"],
+    ["Email", "Gmail (≈500/day)", "Gmail or a transactional-email free tier", "Transactional email service ≈ $0–20/mo"],
+    ["Domain (e.g. oncovue.in)", "—", "≈ ₹800–1,200 / year", "Same, + Supabase custom auth domain ($10/mo)"],
+    ["<b>Approx. monthly total</b>", "<b>₹0</b>", "<b>≈ ₹4,000–5,000</b>", "<b>≈ ₹10,000–35,000</b>"],
+]) + """<p class="note">Vercel's free Hobby plan is for non-commercial use. A business or paid deployment should move to Pro. A clinical deployment also needs the compliance work in phase 4 below.</p>"""
+
+s_scale = """
+<h3>How it scales today</h3>
+<ul>
+<li><b>Stateless services:</b> the website and model service are serverless functions that Vercel scales automatically (thousands of concurrent requests). Nothing has to be resized by hand.</li>
+<li><b>Model cost per scan:</b> about 2–5 s of CPU with no GPU, thanks to the 8-bit ONNX models. Roughly 700–1,800 scans per hour per active instance, and more instances start automatically.</li>
+<li><b>Database:</b> Postgres with indexes on user and date; photos sit in object storage, not in the database. Row-level security scales with users without extra code.</li>
+<li><b>Cost control:</b> rate limits per user and IP, articles cached 12–24 h, Gemini explanations saved per scan, and images downscaled in the browser before upload (≤ 2048 px).</li>
+</ul>
+<h3>Implementation roadmap beyond the prototype</h3>
+""" + table(["Phase", "What", "Outcome"], [
+    ["1. Pilot (1–3 months)", "Deploy on Pro tiers; run in 1–2 dental colleges or screening camps; collect consented, specialist-labelled photos", "Real-world accuracy on Indian clinic photos"],
+    ["2. Model v3", "Retrain with pilot data; add classes (benign / potentially malignant / malignant); multi-photo scans", "Higher accuracy on throat/palate views and pre-cancer"],
+    ["3. Clinical workflow", "Clinician dashboard to review flagged scans; referral and appointment links; WhatsApp report sharing", "Closes the loop from screening to treatment"],
+    ["4. Compliance", "DPDP Act 2023 privacy compliance; data stored in an Indian region; CDSCO guidance for software as a medical device before any diagnostic claim", "Legal readiness for clinical use"],
+    ["5. Scale", "Dedicated model servers or GPU, monitoring, PWA offline mode, more Indian languages (Marathi, Tamil, Bengali…)", "State / national programme readiness"],
+])
+
+s_refs = """<ol class="refs">
+<li>Oral cancer burden and mortality in India: a GLOBOCAN 2022 analysis with regional comparison. <i>ecancermedicalscience</i>. <a href="https://ecancer.org/en/journal/article/2162-oral-cancer-burden-and-mortality-in-india-a-globocan-2022-analysis-with-regional-comparison">ecancer.org/en/journal/article/2162</a></li>
+<li>World Cancer Research Fund: Mouth and oral cancer statistics (GLOBOCAN data). <a href="https://www.wcrf.org/cancer-trends/mouth-and-oral-cancer-statistics/">wcrf.org</a></li>
+<li>World Health Organization: Oral health fact sheet (oral cancer, tobacco and areca nut). <a href="https://www.who.int/news-room/fact-sheets/detail/oral-health">who.int</a></li>
+<li>International Agency for Research on Cancer: Global Cancer Observatory, India fact sheet. <a href="https://gco.iarc.who.int/media/globocan/factsheets/populations/356-india-fact-sheet.pdf">gco.iarc.who.int</a></li>
+<li>Ministry of Health &amp; Family Welfare: National Programme for Prevention and Control of Non-Communicable Diseases (population-based screening incl. oral cancer). <a href="https://mohfw.gov.in">mohfw.gov.in</a></li>
+<li>PhotoMOCI: Photographic Oral Cancer Imaging dataset, Univ. of Pisa &amp; Palermo. <a href="https://www.kaggle.com/datasets/marcoparola7/poci-photographic-oral-cancer-imaging-dataset">kaggle.com</a></li>
+<li>Liu Z. et al. <i>A ConvNet for the 2020s</i> (ConvNeXt). CVPR 2022. <a href="https://arxiv.org/abs/2201.03545">arXiv:2201.03545</a></li>
+<li>Tan M., Le Q. <i>EfficientNetV2: Smaller Models and Faster Training</i>. ICML 2021. <a href="https://arxiv.org/abs/2104.00298">arXiv:2104.00298</a></li>
+<li>Radford A. et al. <i>Learning Transferable Visual Models From Natural Language Supervision</i> (CLIP). ICML 2021. <a href="https://arxiv.org/abs/2103.00020">arXiv:2103.00020</a></li>
+<li>Zhou B. et al. <i>Learning Deep Features for Discriminative Localization</i> (CAM heatmaps). CVPR 2016. <a href="https://arxiv.org/abs/1512.04150">arXiv:1512.04150</a></li>
+<li>Pricing: Vercel Pro <a href="https://vercel.com/docs/plans/pro-plan">vercel.com/docs/plans/pro-plan</a> · Supabase <a href="https://supabase.com/pricing">supabase.com/pricing</a> · Gemini API <a href="https://ai.google.dev/gemini-api/docs/pricing">ai.google.dev/gemini-api/docs/pricing</a></li>
+</ol>"""
+
+s_limits = table(["Limitation", "Impact", "How to overcome it", "Effort / cost"], [
+    ["Not clinically validated; educational prototype", "Cannot be used for diagnosis", "Prospective study with a dental college; ethics approval; CDSCO guidance for medical software", "6–12 months; institutional partnership"],
+    ["Accuracy not 100% (≈1 in 10 suspicious rated below High); 68.8% on a small, loosely labelled outside set", "Some misses and false alarms", "More specialist-labelled Indian photos; keep the Some-concern safety net; always advise a dentist for anything lasting more than 2 weeks", "Data collection in the pilot (Tier 2)"],
+    ["Throat, palate and floor-of-mouth views under-represented", "Lower accuracy for those sites", "Targeted data collection; a guided multi-photo scan (cheek, tongue, palate, floor)", "Model v3 retraining on free Kaggle GPU"],
+    ["Pre-cancer conditions (leukoplakia, OSMF) not separate classes", "Less specific advice", "Multi-class model with specialist labels", "Model v3"],
+    ["Free hosting: model sleeps when idle (first scan ~15 s); Supabase pauses after 7 idle days", "Slower first use", "Vercel Pro + Supabase Pro (Tier 2), or a small always-on model server", "≈ ₹4,000–5,000 / month"],
+    ["Free Gemini key has no Google Search grounding", "Articles have no live prices or sources", "Enable billing on the Google project (5,000 grounded prompts/month free, then $14 / 1,000)", "Low (a few $ / month)"],
+    ["Google sign-in shows the Supabase address until branding is verified", "Looks less polished", "Verify branding in Google Cloud (free, 2–5 days); optional custom auth domain", "Free / $10 per month"],
+    ["Photos stored outside India (Supabase region)", "DPDP data-localisation expectations", "Create the production project in the Mumbai region", "No extra cost"],
+]) + "<h3>Future work</h3>" + s_limits_old.split("<h3>Future work</h3>")[1]
+
+contents = [(1, "Executive Summary"), (2, "Live Links & Access"), (3, "Need for the Project"), (4, "Novelty"), (5, "Delivered vs. Proposed"),
+            (6, "Application Walk-through"), (7, "System Architecture"), (8, "Dataset"), (9, "AI Model & Training"), (10, "Results"),
+            (11, "Robustness to Real Photos"), (12, "Generalisation to Outside Data"), (13, "Safety, Privacy & Ethics"), (14, "Gemini AI Features"),
+            (15, "Deployment & Hosting"), (16, "Live Charges, Scalability & Roadmap"), (17, "Limitations & How to Overcome Them"),
+            (18, "Viva Preparation: Q&A"), (19, "Handover Checklist"), (20, "References"), (21, "Appendix")]
 toc = "".join(f'<li><a href="#s{n}"><span>{n:02d}</span>{esc(t)}</a></li>' for n, t in contents)
 
-body = (sec(1, "Executive Summary", s_exec, False) + sec(2, "Live Links & Access", s_links, False) + sec(3, "Delivered vs. Proposed", s_scope)
-        + sec(4, "Application Walk-through", s_walk) + sec(5, "System Architecture", s_arch) + sec(6, "Dataset", s_data)
-        + sec(7, "AI Model & Training", s_model) + sec(8, "Results", s_results) + sec(9, "Robustness to Real Photos", s_rob)
-        + sec(10, "Generalisation to Outside Data", s_ext) + sec(11, "Safety, Privacy & Ethics", s_safety)
-        + sec(12, "Gemini AI Features", s_gemini, False) + sec(13, "Deployment & Hosting Guide", s_deploy) + sec(14, "Viva Preparation: Q&A", s_viva)
-        + sec(15, "Limitations & Future Work", s_limits) + sec(16, "Handover Checklist", s_handover, False) + sec(17, "Appendix", s_appendix))
+body = (sec(1, "Executive Summary", s_exec, False) + sec(2, "Live Links & Access", s_links, False) + sec(3, "Need for the Project", s_need)
+        + sec(4, "Novelty", s_novelty, False) + sec(5, "Delivered vs. Proposed", s_scope)
+        + sec(6, "Application Walk-through", s_walk) + sec(7, "System Architecture", s_arch) + sec(8, "Dataset", s_data)
+        + sec(9, "AI Model & Training", s_model) + sec(10, "Results", s_results) + sec(11, "Robustness to Real Photos", s_rob)
+        + sec(12, "Generalisation to Outside Data", s_ext) + sec(13, "Safety, Privacy & Ethics", s_safety)
+        + sec(14, "Gemini AI Features", s_gemini, False) + sec(15, "Deployment & Hosting", s_deploy)
+        + sec(16, "Live Charges, Scalability & Roadmap", s_cost + s_scale) + sec(17, "Limitations & How to Overcome Them", s_limits)
+        + sec(18, "Viva Preparation: Q&A", s_viva) + sec(19, "Handover Checklist", s_handover, False)
+        + sec(20, "References", s_refs) + sec(21, "Appendix", s_appendix))
 
 page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Oncovue — Project Report &amp; Handbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -465,6 +548,7 @@ figcaption {{ font-size: 8.4pt; color: var(--muted); margin-top: 4px; text-align
 .toc li {{ border-bottom: 1px dotted #c9d3e3; padding: 6px 0; font-size: 11pt; }}
 .toc a {{ color: var(--navy); display: flex; gap: 10px; }} .toc span {{ color: var(--blue); font-weight: 700; width: 26px; }}
 .letter {{ margin-top: 14px; font-size: 10.4pt; }}
+.refs li {{ margin: 0 0 6px; font-size: 9.4pt; }} .refs a {{ word-break: break-all; }}
 </style></head><body>
 <div class="cover">
   <img class="logo" src="pb-logo.svg" alt="Project Buddyy">
