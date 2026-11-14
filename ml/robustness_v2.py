@@ -99,8 +99,11 @@ def main():
     m = m[m.split == "test"].reset_index(drop=True)
     y = m.target.to_numpy()
     imgs = [cv2.cvtColor(cv2.imread(str(DATA / "images" / f)), cv2.COLOR_BGR2RGB) for f in m.file]
-    res = {}
+    part = ROOT / "ml" / "artifacts" / "robustness_v2.partial.json"   # resume support
+    res = json.loads(part.read_text(encoding="utf-8")) if part.exists() else {}
     for name, fn in CONDITIONS.items():
+        if name in res:
+            continue
         cimgs = [fn(im) for im in imgs]
         rejected = np.array([bool(quality(c)["issues"]) for c in cimgs])
         p = []
@@ -122,9 +125,10 @@ def main():
         acc_ok = (hi == (y == 1))[~rejected]
         r["accuracy_on_accepted"] = round(float(acc_ok.mean()), 4) if len(acc_ok) else None
         res[name] = r
+        part.write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"{name:28s} acc {r['accuracy']:.3f} auc {r['auc']:.3f} sens {r['sensitivity']:.3f} spec {r['specificity']:.3f} "
               f"some+ {r['flagged_some_or_high']:.3f} scores {r['mean_score_suspicious']:.0f}/{r['mean_score_not_suspicious']:.0f} retake {r['retake_requested']:.2f}", flush=True)
-    (ROOT / "ml" / "artifacts" / "robustness_v2.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (ROOT / "ml" / "artifacts" / "robustness_v2.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

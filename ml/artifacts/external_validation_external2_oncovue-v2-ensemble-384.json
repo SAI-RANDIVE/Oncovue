@@ -1,0 +1,46 @@
+{
+  "dataset": "data\\external2",
+  "files": 1366,
+  "duplicate_of_training": 1114,
+  "duplicate_within_external": 9,
+  "unique_new_images": 243,
+  "rejected_by_gates": {
+    "low_resolution": 120,
+    "blurry": 27,
+    "not_oral_image": 3
+  },
+  "evaluated": 93,
+  "high_threshold": {
+    "threshold": 0.521,
+    "accuracy": 0.6882,
+    "sensitivity": 0.6481,
+    "specificity": 0.7436,
+    "confusion": [
+      [
+        29,
+        10
+      ],
+      [
+        19,
+        35
+      ]
+    ]
+  },
+  "moderate_or_high": {
+    "threshold": 0.351,
+    "accuracy": 0.6989,
+    "sensitivity": 0.6667,
+    "specificity": 0.7436,
+    "confusion": [
+      [
+        29,
+        10
+      ],
+      [
+        18,
+        36
+      ]
+    ]
+  },
+  "roc_auc": 0.8006
+}

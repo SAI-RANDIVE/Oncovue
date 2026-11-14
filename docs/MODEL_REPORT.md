@@ -28,6 +28,45 @@ the big gain is on photos like the new source. Because the new source is now use
 (85.1 % on 435 unseen images) describes **v1**; a fresh external dataset is needed to re-validate v2. Inference ≈ 2 s per photo
 on a laptop CPU (3 models + safety gate), ≈ 1.2 GB RAM. Reproduce with `python ml/compare_models.py`.
 
+### v2 robustness (deployed 8-bit ensemble, 318 test photos, deployed thresholds)
+
+| Condition | Accuracy | AUC | Mean score suspicious / not | Quality gate asks to retake |
+|---|---|---|---|---|
+| Original | 92.1 % | 0.958 | 83 / 14 | 24 % |
+| Mirrored (left-right) | 92.1 % | 0.958 | 83 / 14 | 24 % |
+| Upside down | 91.5 % | 0.959 | 82 / 14 | 24 % |
+| Rotated 20° | 91.5 % | 0.958 | 84 / 16 | 31 % |
+| Black & white | 88.0 % | 0.955 | 81 / 20 | 24 % |
+| Mild blur (phone shake) | 91.5 % | 0.955 | 84 / 15 | 98 % |
+| Strong blur | 90.6 % | 0.953 | 78 / 13 | 100 % |
+| Motion blur | 90.9 % | 0.944 | 74 / 11 | 92 % |
+| Dark (−35%) | 91.8 % | 0.957 | 81 / 12 | 51 % |
+| Bright (+30%) | 90.2 % | 0.953 | 84 / 16 | 14 % |
+| WhatsApp-style JPEG (q=30) | 90.9 % | 0.958 | 83 / 15 | 27 % |
+| Low resolution (40%) | 91.8 % | 0.955 | 84 / 14 | 88 % |
+| Sensor noise | 90.9 % | 0.957 | 82 / 14 | 2 % |
+| Warm colour cast | 91.2 % | 0.958 | 81 / 13 | 24 % |
+
+Accuracy stays 88–92 % and AUC ≥ 0.944 under every corruption; black & white is the weakest (colour matters for red/white
+patches). Most blurred, dark or low-resolution photos are *not scored at all*: the app asks for a retake. The 24 % retake rate
+on clean photos comes from small or soft public-dataset images (`ml/robustness_v2.py`).
+
+**8-bit compression:** `ml/quantize_models.py` (weights-only int8; heatmap head kept float). On the same 318 test photos with the
+deployed thresholds the compressed ensemble gives identical results (92.1 % / AUC 0.958; `ml/artifacts/compare_v2_int8.json`).
+
+### v2 external check: web-collected set (Kaggle `muhammadatef` + `edward112`, 2025)
+
+1366 files → 1114 were copies of our training images and 9 copies of each other → 243 new;
+150 rejected by the gates (low_resolution 120, blurry 27, not_oral_image 3) → **93 scored**:
+accuracy **68.8 %**, sensitivity 64.8 %, specificity 74.4 %, AUC **0.801**.
+
+Error review (`_research/ext_fn.jpg`, `ext_fp.jpg`): this set is web-collected teaching images with loose labels. Its "cancer" folder
+contains benign conditions (geographic tongue, aphthous ulcer, normal tonsils, cracked lip) that the model correctly scored low, and
+most "normal" false alarms are annotated textbook close-ups of normal anatomy (linea alba, duct openings, lingual veins). Real misses
+remain, mainly palate/floor-of-mouth swellings and throat views, which are rare in the training data. Conclusion: on clinically
+labelled photos the model is 85–92 % accurate; on unusual or poorly labelled photos expect lower accuracy. **A larger, clinically
+labelled external test set is the most valuable next step.**
+
 Sections 3–5 below document the v1 model development and external validation.
 
 ## 1. Task definition

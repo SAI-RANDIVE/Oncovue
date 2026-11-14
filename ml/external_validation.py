@@ -59,6 +59,7 @@ for p in files:
     rows.append(dict(file=str(p), label=label, status=status, prob=prob))
 
 df = pd.DataFrame(rows)
+df.to_csv(ROOT / "ml" / "artifacts" / f"external_rows_{ext_dir.name}.csv", index=False)
 ok = df[df.status == "ok"]
 y, pr = ok.label.values, ok.prob.values
 res = {"dataset": str(ext_dir), "files": len(files), **stats, "unique_new_images": len(df),

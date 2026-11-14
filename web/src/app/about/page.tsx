@@ -32,6 +32,7 @@ const T = {
     robCols: ["Condition", "Accuracy", "AUC", "Avg score: suspicious / not", "Retake asked"],
     extTitle: "Photos from outside our datasets",
     ext: "We also ran the full app pipeline on public datasets that were never used for training, after removing any photo similar to our training images:",
+    extNote: "Honest reading: on carefully labelled hospital photos the model scores about 85–92%. The newest outside set is small (93 new photos) and web-collected, and its \"cancer\" folder includes harmless conditions (e.g. geographic tongue, ulcers, normal tonsils), while many \"normal\" photos are textbook close-ups with arrows. Some misses are real, mostly throat and palate views, which are rare in the training data. Expect lower accuracy on unusual photos, which is why the app never replaces a dentist.",
     limTitle: "What it cannot do",
     lim: [
       "It is not 100% accurate, and no screening tool is. Roughly 1 in 10 suspicious lesions is still rated below High.",
@@ -67,6 +68,7 @@ const T = {
     robCols: ["स्थिति", "सटीकता", "AUC", "औसत स्कोर: संदिग्ध / सामान्य", "दोबारा फ़ोटो"],
     extTitle: "हमारे डेटासेट के बाहर की फ़ोटो",
     ext: "हमने पूरे ऐप को उन सार्वजनिक डेटासेट पर भी चलाया जो प्रशिक्षण में कभी उपयोग नहीं हुए (प्रशिक्षण से मिलती-जुलती फ़ोटो हटाने के बाद):",
+    extNote: "ईमानदार आकलन: अस्पताल की सावधानी से लेबल की गई फ़ोटो पर मॉडल लगभग 85–92% सही है। सबसे नया बाहरी सेट छोटा (93 नई फ़ोटो) और इंटरनेट से जुटाया गया है — इसके \"कैंसर\" फ़ोल्डर में हानिरहित स्थितियाँ भी हैं (जैसे जियोग्राफ़िक टंग, छाले, सामान्य टॉन्सिल) और कई \"सामान्य\" फ़ोटो तीर लगी किताबी तस्वीरें हैं। कुछ चूक असली हैं — ज़्यादातर गले और तालू की फ़ोटो, जो प्रशिक्षण में कम हैं। असामान्य फ़ोटो पर सटीकता कम हो सकती है — इसीलिए ऐप डेंटिस्ट की जगह नहीं लेता।",
     limTitle: "यह क्या नहीं कर सकता",
     lim: [
       "यह 100% सही नहीं है — कोई भी स्क्रीनिंग टूल नहीं होता। लगभग 10 में से 1 संदिग्ध घाव अब भी 'अधिक' से नीचे आता है।",
@@ -90,7 +92,7 @@ export default function AboutPage() {
     external_new: Ext; external_v1: Ext;
   };
   const ext = [
-    stats.external_new?.evaluated ? { name: lang === "hi" ? "नए सार्वजनिक डेटासेट (वर्तमान मॉडल)" : "New public datasets (current model)", e: stats.external_new } : null,
+    stats.external_new?.evaluated ? { name: lang === "hi" ? "इंटरनेट से जुटाया गया नया सेट (वर्तमान मॉडल)" : "Web-collected set, Kaggle 2025 (current model)", e: stats.external_new } : null,
     stats.external_v1?.evaluated ? { name: lang === "hi" ? "zaidpy डेटासेट (v1 मॉडल, बाद में प्रशिक्षण में जोड़ा गया)" : "zaidpy dataset (v1 model, later added to training)", e: stats.external_v1 } : null,
   ].filter(Boolean) as { name: string; e: Ext }[];
 
@@ -167,6 +169,7 @@ export default function AboutPage() {
               ))}
             </tbody>
           </table></div>
+          <p className="small muted" style={{ maxWidth: 820 }}>{t.extNote}</p>
         </section>
       )}
 
