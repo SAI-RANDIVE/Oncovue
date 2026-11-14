@@ -22,6 +22,17 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
 
   const path = request.nextUrl.pathname;
+
+  // OAuth / email links that fall back to the Site URL arrive as "/?code=…": finish the login properly.
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && path !== "/auth/callback") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.search = "";
+    url.searchParams.set("code", code);
+    url.searchParams.set("next", path === "/" ? "/scan" : path);
+    return NextResponse.redirect(url);
+  }
   const guestOk = process.env.NEXT_PUBLIC_GUEST_MODE === "1" && (path === "/scan" || path === "/scans/guest" || path === "/scans/guest/report");
   if (!signedIn && !guestOk && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();
