@@ -42,6 +42,7 @@ export async function POST(req: Request) {
   const mlForm = new FormData();
   mlForm.append("image", new Blob([bytes], { type: file.type || "application/octet-stream" }), "upload");
   let ml: MlResponse;
+  if (!process.env.ML_API_URL) console.error("ML_API_URL is not set (locally: http://127.0.0.1:8000; on Vercel it comes from the service binding)");
   try {
     const res = await fetch(new URL("analyze", (process.env.ML_API_URL ?? "").replace(/\/?$/, "/")), { // works with or without a trailing slash / path prefix
       method: "POST",

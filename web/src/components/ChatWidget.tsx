@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./AppProvider";
+import { Markdown } from "./Markdown";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -53,7 +54,9 @@ export function ChatWidget() {
           </header>
           <div className="chat-list" ref={list}>
             <div className="msg bot">{t.chat.hello}</div>
-            {msgs.map((m, i) => <div key={i} className={`msg ${m.role === "user" ? "me" : "bot"}`}>{m.content}</div>)}
+            {msgs.map((m, i) => m.role === "user"
+              ? <div key={i} className="msg me">{m.content}</div>
+              : <Markdown key={i} text={m.content} className="msg bot md" />)}
             {busy && <div className="msg bot"><span className="dots"><i /><i /><i /></span></div>}
           </div>
           <form onSubmit={send}>
@@ -69,6 +72,7 @@ export function ChatWidget() {
         .chat-list { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: .93rem; white-space: pre-wrap; line-height: 1.5; }
         .msg.bot { background: #1c1c1c; color: #efefef; border-bottom-left-radius: 4px; }
+        .msg.md { white-space: normal; } .msg.md p { margin: 0 0 .5em; } .msg.md p:last-child, .msg.md ul:last-child, .msg.md ol:last-child { margin-bottom: 0; } .msg.md ul, .msg.md ol { margin: 0 0 .5em; padding-left: 1.15em; list-style: disc; } .msg.md ol { list-style: decimal; } .msg.md li { margin: .15em 0; } .msg.md strong { color: #fff; } .msg.md a { color: var(--teal-l); } .msg.md h2, .msg.md h3 { font-size: 1rem; margin: .4em 0 .3em; }
         .msg.me { align-self: flex-end; background: #fff; color: #0c0c0c; border-bottom-right-radius: 4px; }
         .chat-panel form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
         .chat-panel .input { padding: 10px 12px; }
